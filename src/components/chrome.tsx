@@ -31,9 +31,9 @@ export async function SiteHeader() {
           <Image
             src={brand.logo}
             alt=""
-            width={48}
-            height={48}
-            className="h-12 w-12 object-cover ring-1 ring-[var(--gold)]"
+            width={56}
+            height={56}
+            className="h-14 w-14 object-cover"
             priority
           />
           <span>
@@ -90,7 +90,7 @@ export async function SiteFooter() {
     <footer className="mt-0 border-t border-[var(--gold)]/50 bg-[var(--maroon-deep)] pb-24 text-[var(--ivory)] md:pb-8">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-4">
         <div>
-          <Image src={brand.logo} alt="" width={72} height={72} className="h-[72px] w-[72px] object-cover ring-1 ring-[var(--gold)]" />
+          <Image src={brand.logo} alt="" width={96} height={96} className="h-24 w-24 object-cover" />
           <p className="mt-4 font-serif text-2xl">{brand.name}</p>
           <p className="mt-2 font-serif text-base italic text-[var(--ivory)]">{brand.taglineEn}</p>
         </div>
