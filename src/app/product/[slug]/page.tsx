@@ -203,7 +203,7 @@ function WishButton({ productId }: { productId: string }) {
         await toggleWishlist(productId);
       }}
     >
-      <button type="submit" className="min-h-12 border border-[var(--maroon)] px-5">
+      <button type="submit" className="min-h-12 border border-[var(--gold)] px-5 text-[var(--maroon)]">
         Wishlist
       </button>
     </form>

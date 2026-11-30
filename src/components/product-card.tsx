@@ -18,7 +18,7 @@ export function ProductCard({ product }: { product: ProductCardProduct }) {
   return (
     <article className="group">
       <Link href={`/product/${product.slug}`} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden bg-[var(--ivory-2)]">
+        <div className="gold-frame relative aspect-[3/4] overflow-hidden bg-[var(--ivory-2)]">
           {img ? (
             <Image
               src={img.url}
@@ -29,13 +29,13 @@ export function ProductCard({ product }: { product: ProductCardProduct }) {
             />
           ) : null}
           {off > 0 ? (
-            <span className="absolute left-3 top-3 bg-[var(--maroon)] px-2 py-1 text-[10px] uppercase tracking-wider text-[var(--ivory)]">
+            <span className="absolute left-3 top-3 bg-[var(--gold)] px-2 py-1 text-[10px] uppercase tracking-wider text-[var(--maroon-deep)]">
               {off}% off
             </span>
           ) : null}
         </div>
         <div className="mt-3 space-y-1">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-[var(--muted)]">{product.weave}</p>
+          <p className="text-[11px] uppercase tracking-[0.18em] text-[var(--gold-deep)]">{product.weave}</p>
           <h3 className="font-serif text-lg leading-snug">{product.name}</h3>
           <p className="text-sm">
             {formatInr(product.pricePaise)}

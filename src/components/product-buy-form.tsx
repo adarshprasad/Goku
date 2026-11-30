@@ -121,7 +121,7 @@ export function ProductBuyForm({
       </label>
       <div className="flex flex-wrap gap-3">
         <button
-          className="min-h-12 flex-1 bg-[var(--forest)] px-6 text-[var(--ivory)] disabled:opacity-40"
+          className="min-h-12 flex-1 bg-[var(--maroon)] px-6 text-[var(--gold)] disabled:opacity-40"
           disabled={!available}
         >
           Add to bag
@@ -129,7 +129,7 @@ export function ProductBuyForm({
         {available ? (
           <a
             href={waHref}
-            className="inline-flex min-h-12 flex-1 items-center justify-center border border-[var(--forest)] px-6 text-[var(--forest)]"
+            className="inline-flex min-h-12 flex-1 items-center justify-center border border-[var(--gold)] px-6 text-[var(--maroon)]"
           >
             Order on WhatsApp
           </a>
