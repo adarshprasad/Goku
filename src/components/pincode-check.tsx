@@ -36,7 +36,7 @@ export function PincodeCheck({ subtotalPaise }: { subtotalPaise: number }) {
           id="pin"
           value={pin}
           onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-          className="min-h-11 w-32 border border-[var(--line)] bg-white px-3"
+          className="min-h-11 w-32 border border-[var(--line)] bg-[var(--ivory)] px-3"
           inputMode="numeric"
           autoComplete="postal-code"
         />

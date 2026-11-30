@@ -5,14 +5,14 @@
   --maroon-deep: #3c0b16;
   --forest: #7b1530;
   --forest-deep: #3c0b16;
-  --ivory: #faf4e6;
-  --ivory-2: #f3e7cc;
+  --ivory: #fac302;
+  --ivory-2: #e8b400;
   --gold: #fac302;
-  --gold-deep: #c48c00;
+  --gold-deep: #7b1530;
   --ink: #2a1214;
-  --muted: #6f5348;
-  --line: #f0d56a;
-  --background: var(--ivory);
+  --muted: #5a1a24;
+  --line: #7b1530;
+  --background: #fac302;
   --foreground: var(--ink);
 }
 
@@ -32,10 +32,7 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(1200px 520px at 50% -8%, rgba(250, 195, 2, 0.22), transparent 58%),
-    radial-gradient(900px 420px at 100% 20%, rgba(123, 21, 48, 0.08), transparent 50%),
-    var(--ivory);
+  background: #fac302;
   color: var(--ink);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
@@ -66,11 +63,11 @@ select {
 
 .gold-rule {
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  background: linear-gradient(90deg, transparent, var(--maroon), transparent);
 }
 
 .gold-frame {
-  box-shadow: inset 0 0 0 1px rgba(250, 195, 2, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(123, 21, 48, 0.45);
 }
 
 .image-veil {

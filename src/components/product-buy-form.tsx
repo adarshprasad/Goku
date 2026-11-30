@@ -117,7 +117,7 @@ export function ProductBuyForm({
       </fieldset>
       <label className="block text-sm">
         Note
-        <input name="note" placeholder="Blouse measurements, gift wrap name…" className="mt-1 min-h-11 w-full border border-[var(--line)] bg-white px-3" />
+        <input name="note" placeholder="Blouse measurements, gift wrap name…" className="mt-1 min-h-11 w-full border border-[var(--line)] bg-[var(--ivory)] px-3" />
       </label>
       <div className="flex flex-wrap gap-3">
         <button
