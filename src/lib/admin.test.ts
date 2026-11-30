@@ -28,4 +28,9 @@ describe("normalizeSiteUrl", () => {
     expect(normalizeSiteUrl("tavaruseere.com")).toBe("https://tavaruseere.com");
     expect(normalizeSiteUrl("https://www.tavaruseere.com/")).toBe("https://www.tavaruseere.com");
   });
+
+  it("falls back when the value is not a URL", () => {
+    expect(normalizeSiteUrl("https://")).toBe("https://tavaruseere.com");
+    expect(normalizeSiteUrl("")).toBe("https://tavaruseere.com");
+  });
 });

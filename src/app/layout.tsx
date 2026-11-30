@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader, SiteFooter, BottomNav, WhatsAppButton } from "@/components/chrome";
 import { getBrand } from "@/lib/brand";
 import { absoluteAsset, socialLinks } from "@/lib/social";
+import { normalizeSiteUrl } from "@/lib/slug";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -18,9 +19,10 @@ const sans = Outfit({
 
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getBrand();
-  const image = absoluteAsset(brand.siteUrl, brand.logo);
+  const origin = normalizeSiteUrl(brand.siteUrl);
+  const image = absoluteAsset(origin, brand.logo);
   return {
-    metadataBase: new URL(brand.siteUrl),
+    metadataBase: new URL(origin),
     title: {
       default: `${brand.name} — ${brand.taglineEn}`,
       template: `%s · ${brand.name}`,
