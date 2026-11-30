@@ -9,7 +9,7 @@ export default async function AboutPage() {
       <div className="relative h-[55vh] min-h-72 overflow-hidden bg-[var(--maroon-deep)]">
         <Image src={brand.craftImage || ATMOSPHERE.drape} alt="" fill className="object-cover" sizes="100vw" />
         <div className="image-veil absolute inset-0" />
-        <div className="relative z-10 mx-auto flex h-full max-w-3xl flex-col justify-end px-4 pb-12 text-[var(--ivory)]">
+        <div className="relative z-10 mx-auto flex h-full max-w-3xl flex-col justify-end px-4 pb-12 text-[var(--gold)]">
           <p className="font-serif text-lg italic text-[var(--gold)]">{brand.taglineEn}</p>
           <h1 className="mt-3 font-serif text-5xl">{brand.aboutTitle}</h1>
         </div>

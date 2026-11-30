@@ -13,10 +13,10 @@ export default async function LoginPage({
 
   return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <div className="border border-[var(--gold)] bg-[var(--maroon-deep)] px-6 py-8 text-[var(--ivory)]">
+      <div className="border border-[var(--gold)] bg-[var(--maroon-deep)] px-6 py-8 text-[var(--gold)]">
         <p className="text-[11px] uppercase tracking-[0.28em] text-[var(--gold)]">Atelier</p>
         <h1 className="mt-2 font-serif text-4xl">Sign in</h1>
-        <p className="mt-2 text-sm text-[var(--ivory)]/75">Use the email you were given for this atelier.</p>
+        <p className="mt-2 text-sm text-[var(--gold)]/75">Use the email you were given for this atelier.</p>
       </div>
       <form action={login} className="mt-8 space-y-4">
         <input type="hidden" name="callbackUrl" value={callbackUrl} />

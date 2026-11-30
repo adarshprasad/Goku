@@ -54,7 +54,7 @@ export default async function SuccessPage({
       </ul>
       <a
         href={waUrl}
-        className="mt-8 inline-flex min-h-12 items-center bg-[var(--forest)] px-6 text-[var(--ivory)]"
+        className="mt-8 inline-flex min-h-12 items-center bg-[var(--forest)] px-6 text-[var(--gold)]"
       >
         Continue on WhatsApp
       </a>

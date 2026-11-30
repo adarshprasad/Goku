@@ -16,7 +16,7 @@ export default async function CollectionsIndex() {
             <div className="gold-frame relative aspect-[4/5] overflow-hidden bg-[var(--maroon-deep)]">
               <Image src={c.image} alt="" fill className="object-cover" />
               <div className="image-veil absolute inset-0" />
-              <div className="absolute inset-x-0 bottom-0 p-5 text-[var(--ivory)]">
+              <div className="absolute inset-x-0 bottom-0 p-5 text-[var(--gold)]">
                 <h2 className="font-serif text-2xl">{c.name}</h2>
                 <p className="text-sm text-[var(--gold)]">{c.tagline}</p>
               </div>

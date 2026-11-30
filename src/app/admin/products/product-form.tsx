@@ -203,7 +203,7 @@ export function ProductEditor({
         <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Shared photographs (all colours)</span>
         <input name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="mt-2 block w-full text-sm" />
       </label>
-      <button className="min-h-12 bg-[var(--forest)] px-8 text-[var(--ivory)]">Save drape</button>
+      <button className="min-h-12 bg-[var(--forest)] px-8 text-[var(--gold)]">Save drape</button>
     </form>
   );
 }
