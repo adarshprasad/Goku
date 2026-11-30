@@ -19,10 +19,10 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
       <div className="relative h-[48vh] min-h-72 overflow-hidden bg-[var(--maroon-deep)]">
         <Image src={collection.image} alt="" fill className="object-cover" />
         <div className="image-veil absolute inset-0" />
-        <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-10 text-[var(--gold)]">
-          <p className="text-xs uppercase tracking-[0.22em] text-[var(--gold)]">{collection.tagline}</p>
+        <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-10 text-[var(--ivory)]">
+          <p className="text-xs uppercase tracking-[0.22em] text-[var(--ivory)]">{collection.tagline}</p>
           <h1 className="font-serif text-5xl">{collection.name}</h1>
-          <p className="mt-2 max-w-xl text-sm text-[var(--gold)]/80">{collection.description}</p>
+          <p className="mt-2 max-w-xl text-sm text-[var(--ivory)]/80">{collection.description}</p>
         </div>
       </div>
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 py-12 md:grid-cols-4">

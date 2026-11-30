@@ -18,7 +18,7 @@ export default function ShopError({
         <button type="button" onClick={reset} className="min-h-11 border border-[var(--line)] px-4">
           Try again
         </button>
-        <a href="/login" className="inline-flex min-h-11 items-center bg-[var(--forest)] px-4 text-[var(--gold)]">
+        <a href="/login" className="inline-flex min-h-11 items-center bg-[var(--forest)] px-4 text-[var(--ivory)]">
           Sign in
         </a>
       </div>

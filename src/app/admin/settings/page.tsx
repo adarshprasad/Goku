@@ -174,7 +174,7 @@ export default async function AdminSettingsPage() {
         </section>
 
         <input type="hidden" name="taglineKn" value={brand.taglineEn} />
-        <button className="min-h-12 bg-[var(--forest)] px-8 text-[var(--gold)]">Save all shop copy</button>
+        <button className="min-h-12 bg-[var(--forest)] px-8 text-[var(--ivory)]">Save all shop copy</button>
       </form>
       <form action={changeAdminPassword} className="mt-16 space-y-3 border-t border-[var(--line)] pt-10">
         <h2 className="font-serif text-2xl">Admin login</h2>
@@ -195,7 +195,7 @@ export default async function AdminSettingsPage() {
           <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">New password (leave blank to keep)</span>
           <input name="newPassword" type="password" className="mt-2 min-h-11 w-full border border-[var(--line)] px-3" />
         </label>
-        <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--gold)]">Update admin login</button>
+        <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--ivory)]">Update admin login</button>
       </form>
     </div>
   );

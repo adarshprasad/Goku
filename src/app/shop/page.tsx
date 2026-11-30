@@ -59,13 +59,13 @@ export default async function ShopPage({ searchParams }: { searchParams: Search 
 
   return (
     <div>
-      <div className="relative h-[38vh] min-h-56 overflow-hidden bg-[var(--maroon-deep)] text-[var(--gold)]">
+      <div className="relative h-[38vh] min-h-56 overflow-hidden bg-[var(--maroon-deep)] text-[var(--ivory)]">
         <Image src={ATMOSPHERE.shop} alt="" fill className="object-cover" sizes="100vw" />
         <div className="image-veil absolute inset-0" />
         <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-10">
-          <p className="text-[11px] uppercase tracking-[0.28em] text-[var(--gold)]">Atelier</p>
+          <p className="text-[11px] uppercase tracking-[0.28em] text-[var(--ivory)]">Atelier</p>
           <h1 className="font-serif text-5xl">Shop</h1>
-          <p className="mt-2 text-[var(--gold)]/80">Showing {products.length} pieces</p>
+          <p className="mt-2 text-[var(--ivory)]/80">Showing {products.length} pieces</p>
         </div>
       </div>
       <div className="mx-auto max-w-6xl px-4 py-10">
@@ -93,7 +93,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Search 
             <option value="price-asc">Price · low</option>
             <option value="price-desc">Price · high</option>
           </select>
-          <button className="min-h-11 bg-[var(--maroon)] px-4 text-[var(--gold)]">Filter</button>
+          <button className="min-h-11 bg-[var(--maroon)] px-4 text-[var(--ivory)]">Filter</button>
         </form>
         {products.length === 0 ? (
           <div className="mt-16 text-center">

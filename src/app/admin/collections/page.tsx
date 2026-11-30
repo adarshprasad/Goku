@@ -14,7 +14,7 @@ export default async function AdminCollections() {
         <textarea name="description" placeholder="Description" className="w-full border border-[var(--line)] px-3 py-2" />
         <input name="sortOrder" type="number" defaultValue={0} className="min-h-11 w-full border border-[var(--line)] px-3" />
         <input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
-        <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--gold)]">Create</button>
+        <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--ivory)]">Create</button>
       </form>
       <div className="mt-10 space-y-8">
         {collections.map((c) => (
@@ -30,7 +30,7 @@ export default async function AdminCollections() {
             <input name="sortOrder" type="number" defaultValue={c.sortOrder} className="min-h-11 w-full border border-[var(--line)] px-3" />
             <input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
             <div className="flex gap-3">
-              <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--gold)]">Save</button>
+              <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--ivory)]">Save</button>
             </div>
           </form>
         ))}
