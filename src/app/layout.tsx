@@ -58,6 +58,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
   themeColor: "#7b1530",
   width: "device-width",

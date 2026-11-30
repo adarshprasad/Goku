@@ -77,12 +77,21 @@ export const brandDefaults = {
   drapingCta: "Book a draping appointment",
   footerPromise: "Pay by UPI on WhatsApp. GST invoice.",
   navShop: "Shop",
+  navShopHref: "/shop",
   navWedding: "Wedding",
   navWeddingHref: "/collections/wedding",
   navHandloom: "Handloom",
   navHandloomHref: "/collections/handloom",
   navJournal: "Journal",
+  navJournalHref: "/journal",
   navAbout: "Atelier",
+  navAboutHref: "/about",
+  navExtra1: "",
+  navExtra1Href: "",
+  navExtra2: "",
+  navExtra2Href: "",
+  navExtra3: "",
+  navExtra3Href: "",
 } as const;
 
 export type SiteBrand = Record<keyof typeof brandDefaults, string>;
@@ -98,7 +107,9 @@ export const getBrand = cache(async (): Promise<SiteBrand> => {
     const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
     for (const key of KEYS) {
       const v = map[key];
-      if (typeof v === "string" && v.trim()) out[key] = v;
+      if (typeof v !== "string") continue;
+      if (key.startsWith("nav")) out[key] = v;
+      else if (v.trim()) out[key] = v;
     }
   } catch {
     // Build/preview can run without a reachable database.

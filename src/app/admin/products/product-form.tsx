@@ -56,7 +56,7 @@ const empty: ProductEditorValue = {
   motif: "",
   border: "",
   pallu: "",
-  lengthMeters: 5.5,
+  lengthMeters: 6.2,
   blousePiece: true,
   weightFeel: "Medium",
   care: "Dry clean only",
@@ -74,12 +74,18 @@ function Inp({
   defaultValue,
   type = "text",
   textarea,
+  step,
+  min,
+  max,
 }: {
   name: string;
   label: string;
   defaultValue?: string | number;
   type?: string;
   textarea?: boolean;
+  step?: string;
+  min?: string;
+  max?: string;
 }) {
   return (
     <label className="block text-sm">
@@ -87,7 +93,15 @@ function Inp({
       {textarea ? (
         <textarea name={name} rows={4} defaultValue={defaultValue} className="mt-2 w-full border border-[var(--line)] bg-[var(--ivory)] px-3 py-2" />
       ) : (
-        <input name={name} type={type} defaultValue={defaultValue} className="mt-2 min-h-11 w-full border border-[var(--line)] bg-[var(--ivory)] px-3" />
+        <input
+          name={name}
+          type={type}
+          defaultValue={defaultValue}
+          step={step}
+          min={min}
+          max={max}
+          className="mt-2 min-h-11 w-full border border-[var(--line)] bg-[var(--ivory)] px-3"
+        />
       )}
     </label>
   );
@@ -117,7 +131,7 @@ export function ProductEditor({
         <Inp name="work" label="Work" defaultValue={p.work} />
         <Inp name="occasion" label="Occasion" defaultValue={p.occasion} />
         <Inp name="weightFeel" label="Weight" defaultValue={p.weightFeel} />
-        <Inp name="lengthMeters" label="Length (m)" type="number" defaultValue={p.lengthMeters} />
+        <Inp name="lengthMeters" label="Length (m)" type="number" step="0.1" min="0" max="12" defaultValue={p.lengthMeters} />
         <Inp name="care" label="Care" defaultValue={p.care} />
       </div>
       <Inp name="description" label="Description" defaultValue={p.description} textarea />

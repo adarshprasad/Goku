@@ -6,16 +6,11 @@ import { socialLinks } from "@/lib/social";
 import { auth } from "@/auth";
 import { getCart } from "@/lib/cart";
 import { prisma } from "@/lib/prisma";
+import { headerTabs } from "@/lib/nav";
 
 export async function SiteHeader() {
   const [session, brand] = await Promise.all([auth(), getBrand()]);
-  const nav = [
-    { href: "/shop", label: brand.navShop },
-    { href: brand.navWeddingHref, label: brand.navWedding },
-    { href: brand.navHandloomHref, label: brand.navHandloom },
-    { href: "/journal", label: brand.navJournal },
-    { href: "/about", label: brand.navAbout },
-  ];
+  const nav = headerTabs(brand);
   let count = 0;
   try {
     const cart = await getCart();

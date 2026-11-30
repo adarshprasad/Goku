@@ -92,15 +92,27 @@ export default async function AdminSettingsPage() {
         </section>
 
         <section className="space-y-6">
-          <h2 className="font-serif text-2xl">Header menu</h2>
+          <h2 className="font-serif text-2xl">Header tabs (the maroon bar at the top)</h2>
+          <p className="text-sm text-[var(--muted)]">
+            These are Shop, Wedding, Handloom, Journal, Atelier. Change the name or URL. Leave a name blank to hide that tab. Use Extra rows for more links (for example Contact → /about).
+          </p>
           <div className="grid gap-6 md:grid-cols-2">
-            <Field name="navShop" label="Shop link label" defaultValue={brand.navShop} />
-            <Field name="navWedding" label="Wedding label" defaultValue={brand.navWedding} />
-            <Field name="navWeddingHref" label="Wedding URL" defaultValue={brand.navWeddingHref} />
-            <Field name="navHandloom" label="Handloom label" defaultValue={brand.navHandloom} />
-            <Field name="navHandloomHref" label="Handloom URL" defaultValue={brand.navHandloomHref} />
-            <Field name="navJournal" label="Journal label" defaultValue={brand.navJournal} />
-            <Field name="navAbout" label="About / atelier label" defaultValue={brand.navAbout} />
+            <Field name="navShop" label="Tab 1 name" defaultValue={brand.navShop} />
+            <Field name="navShopHref" label="Tab 1 URL" defaultValue={brand.navShopHref} />
+            <Field name="navWedding" label="Tab 2 name" defaultValue={brand.navWedding} />
+            <Field name="navWeddingHref" label="Tab 2 URL" defaultValue={brand.navWeddingHref} />
+            <Field name="navHandloom" label="Tab 3 name" defaultValue={brand.navHandloom} />
+            <Field name="navHandloomHref" label="Tab 3 URL" defaultValue={brand.navHandloomHref} />
+            <Field name="navJournal" label="Tab 4 name" defaultValue={brand.navJournal} />
+            <Field name="navJournalHref" label="Tab 4 URL" defaultValue={brand.navJournalHref} />
+            <Field name="navAbout" label="Tab 5 name" defaultValue={brand.navAbout} />
+            <Field name="navAboutHref" label="Tab 5 URL" defaultValue={brand.navAboutHref} />
+            <Field name="navExtra1" label="Tab 6 name (optional)" defaultValue={brand.navExtra1} />
+            <Field name="navExtra1Href" label="Tab 6 URL" defaultValue={brand.navExtra1Href} />
+            <Field name="navExtra2" label="Tab 7 name (optional)" defaultValue={brand.navExtra2} />
+            <Field name="navExtra2Href" label="Tab 7 URL" defaultValue={brand.navExtra2Href} />
+            <Field name="navExtra3" label="Tab 8 name (optional)" defaultValue={brand.navExtra3} />
+            <Field name="navExtra3Href" label="Tab 8 URL" defaultValue={brand.navExtra3Href} />
           </div>
         </section>
 

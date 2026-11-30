@@ -181,7 +181,10 @@ export async function saveProduct(formData: FormData) {
     motif: String(formData.get("motif") || "") || null,
     border: String(formData.get("border") || "") || null,
     pallu: String(formData.get("pallu") || "") || null,
-    lengthMeters: Number(formData.get("lengthMeters") || 5.5),
+    lengthMeters: (() => {
+      const n = Number(formData.get("lengthMeters"));
+      return Number.isFinite(n) && n > 0 ? n : 6.2;
+    })(),
     blousePiece: formData.get("blousePiece") === "on",
     weightFeel: String(formData.get("weightFeel") || "Medium"),
     care: String(formData.get("care") || "Dry clean"),
