@@ -5,7 +5,7 @@
   "start_url": "/",
   "display": "standalone",
   "background_color": "#faf4e6",
-  "theme_color": "#fac302",
+  "theme_color": "#2e0a07",
   "icons": [
     {
       "src": "/brand/tavaru-logo.png",

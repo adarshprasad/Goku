@@ -17,7 +17,7 @@ export default async function AdminBanners() {
           <input type="checkbox" name="active" defaultChecked /> Active
         </label>
         <input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
-        <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--ink)]">Create</button>
+        <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--gold)]">Create</button>
       </form>
       <div className="mt-10 space-y-8">
         {banners.map((b) => (
@@ -34,7 +34,7 @@ export default async function AdminBanners() {
               <input type="checkbox" name="active" defaultChecked={b.active} /> Active
             </label>
             <input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
-            <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--ink)]">Save</button>
+            <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--gold)]">Save</button>
           </form>
         ))}
       </div>

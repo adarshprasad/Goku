@@ -93,7 +93,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Search 
             <option value="price-asc">Price · low</option>
             <option value="price-desc">Price · high</option>
           </select>
-          <button className="min-h-11 bg-[var(--maroon)] px-4 text-[var(--ink)]">Filter</button>
+          <button className="min-h-11 bg-[var(--maroon)] px-4 text-[var(--gold)]">Filter</button>
         </form>
         {products.length === 0 ? (
           <div className="mt-16 text-center">

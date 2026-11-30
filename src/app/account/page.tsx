@@ -24,9 +24,9 @@ export default async function AccountPage() {
           <h2 className="font-serif text-2xl">Returns</h2>
         </Link>
         {session.user.role === "ADMIN" || session.user.role === "STAFF" ? (
-          <Link href="/admin" className="border border-[var(--forest)] bg-[var(--forest)] p-5 text-[var(--ink)]">
+          <Link href="/admin" className="border border-[var(--forest)] bg-[var(--forest)] p-5 text-[var(--gold)]">
             <h2 className="font-serif text-2xl">Admin desk</h2>
-            <p className="mt-1 text-sm text-[var(--ink)]/80">Catalog, photos, WhatsApp, orders</p>
+            <p className="mt-1 text-sm text-[var(--gold)]/80">Catalog, photos, WhatsApp, orders</p>
           </Link>
         ) : null}
       </div>

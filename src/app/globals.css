@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --maroon: #fac302;
-  --maroon-deep: #fac302;
-  --forest: #fac302;
-  --forest-deep: #e0af02;
+  --maroon: #2e0a07;
+  --maroon-deep: #2e0a07;
+  --forest: #2e0a07;
+  --forest-deep: #1a0504;
   --ivory: #faf4e6;
   --ivory-2: #f3e7cc;
   --gold: #fac302;
@@ -75,8 +75,8 @@ select {
 .image-veil {
   background: linear-gradient(
     180deg,
-    rgba(42, 18, 20, 0.18) 0%,
-    rgba(42, 18, 20, 0.55) 48%,
-    rgba(42, 18, 20, 0.88) 100%
+    rgba(46, 10, 7, 0.18) 0%,
+    rgba(46, 10, 7, 0.55) 48%,
+    rgba(46, 10, 7, 0.88) 100%
   );
 }

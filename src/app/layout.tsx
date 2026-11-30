@@ -61,7 +61,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
-  themeColor: "#fac302",
+  themeColor: "#2e0a07",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

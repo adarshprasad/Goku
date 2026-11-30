@@ -25,7 +25,7 @@ export async function SiteHeader() {
   const staff = session?.user?.role === "ADMIN" || session?.user?.role === "STAFF";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--ink)]/20 bg-[var(--maroon-deep)] text-[var(--ink)]">
+    <header className="sticky top-0 z-40 border-b border-[var(--gold)]/70 bg-[var(--maroon-deep)] text-[var(--gold)]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <Link href="/" className="flex min-h-11 items-center gap-3">
           <Image
@@ -33,19 +33,19 @@ export async function SiteHeader() {
             alt=""
             width={48}
             height={48}
-            className="h-12 w-12 object-cover ring-1 ring-[var(--ink)]"
+            className="h-12 w-12 object-cover ring-1 ring-[var(--gold)]"
             priority
           />
           <span>
-            <span className="block font-serif text-2xl tracking-tight text-[var(--ink)]">{brand.name}</span>
-            <span className="mt-0.5 hidden text-[10px] tracking-[0.14em] text-[var(--ink)]/70 sm:block">
+            <span className="block font-serif text-2xl tracking-tight text-[var(--gold)]">{brand.name}</span>
+            <span className="mt-0.5 hidden text-[10px] tracking-[0.14em] text-[var(--gold)] sm:block">
               {brand.headerCity}
             </span>
           </span>
         </Link>
         <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="text-sm text-[var(--ink)]/80 transition hover:text-[var(--ink)]">
+            <Link key={n.href} href={n.href} className="text-sm text-[var(--gold)]/80 transition hover:text-[var(--gold)]">
               {n.label}
             </Link>
           ))}
@@ -54,26 +54,26 @@ export async function SiteHeader() {
           {staff ? (
             <Link
               href="/admin"
-              className="inline-flex min-h-11 items-center border border-[var(--ink)] px-3 text-[var(--ink)]"
+              className="inline-flex min-h-11 items-center border border-[var(--gold)] px-3 text-[var(--gold)]"
             >
               Admin
             </Link>
           ) : null}
-          <Link href="/wishlist" className="min-h-11 min-w-11 inline-flex items-center text-[var(--ink)]/85">
+          <Link href="/wishlist" className="min-h-11 min-w-11 inline-flex items-center text-[var(--gold)]/85">
             Wish{wish ? ` (${wish})` : ""}
           </Link>
           {session ? (
-            <Link href="/account" className="min-h-11 inline-flex items-center text-[var(--ink)]/85">
+            <Link href="/account" className="min-h-11 inline-flex items-center text-[var(--gold)]/85">
               Account
             </Link>
           ) : (
-            <a href="/login" className="min-h-11 inline-flex items-center text-[var(--ink)]/85">
+            <a href="/login" className="min-h-11 inline-flex items-center text-[var(--gold)]/85">
               Sign in
             </a>
           )}
           <Link
             href="/cart"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[var(--ink)] bg-[var(--ink)] px-4 text-[var(--gold)]"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[var(--gold)] bg-[var(--gold)] px-4 text-[var(--maroon-deep)]"
           >
             Bag {count}
           </Link>
@@ -87,31 +87,31 @@ export async function SiteFooter() {
   const brand = await getBrand();
   const socials = socialLinks(brand);
   return (
-    <footer className="mt-0 border-t border-[var(--ink)]/20 bg-[var(--maroon-deep)] pb-24 text-[var(--ink)] md:pb-8">
+    <footer className="mt-0 border-t border-[var(--gold)]/50 bg-[var(--maroon-deep)] pb-24 text-[var(--gold)] md:pb-8">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-4">
         <div>
-          <Image src={brand.logo} alt="" width={72} height={72} className="h-[72px] w-[72px] object-cover ring-1 ring-[var(--ink)]" />
+          <Image src={brand.logo} alt="" width={72} height={72} className="h-[72px] w-[72px] object-cover ring-1 ring-[var(--gold)]" />
           <p className="mt-4 font-serif text-2xl">{brand.name}</p>
-          <p className="mt-2 font-serif text-base italic text-[var(--ink)]/80">{brand.taglineEn}</p>
+          <p className="mt-2 font-serif text-base italic text-[var(--gold)]">{brand.taglineEn}</p>
         </div>
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--ink)]/70">Visit</p>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--ink)]/80">{brand.address}</p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--gold)]">Visit</p>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--gold)]/80">{brand.address}</p>
           <p className="mt-2 text-sm">{brand.supportEmail}</p>
           <p className="text-sm">{brand.supportPhone}</p>
         </div>
-        <div className="flex flex-col gap-2 text-sm text-[var(--ink)]/85">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--ink)]/70">Client care</p>
+        <div className="flex flex-col gap-2 text-sm text-[var(--gold)]/85">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--gold)]">Client care</p>
           <Link href="/support">Shipping & returns</Link>
           <Link href="/account/orders">Track order</Link>
           <Link href="/legal/privacy">Privacy</Link>
           <Link href="/legal/terms">Terms</Link>
           <Link href="/legal/refund">Refunds</Link>
         </div>
-        <div className="text-sm text-[var(--ink)]/80">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--ink)]/70">Follow</p>
+        <div className="text-sm text-[var(--gold)]/80">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--gold)]">Follow</p>
           <ul className="mt-3 space-y-2">
-            {socials.length === 0 ? <li className="text-[var(--ink)]/60">Add social URLs in Admin → Brand & pages.</li> : null}
+            {socials.length === 0 ? <li className="text-[var(--gold)]/60">Add social URLs in Admin → Brand & pages.</li> : null}
             {socials.map((s) => (
               <li key={s.href}>
                 <a href={s.href} target="_blank" rel="noreferrer" className="underline underline-offset-4">
@@ -141,7 +141,7 @@ export async function BottomNav() {
   ];
   return (
     <nav
-      className="safe-bottom fixed bottom-0 left-0 right-0 z-40 flex border-t border-[var(--ink)]/30 bg-[var(--maroon-deep)] text-[var(--ink)] md:hidden"
+      className="safe-bottom fixed bottom-0 left-0 right-0 z-40 flex border-t border-[var(--gold)] bg-[var(--maroon-deep)] text-[var(--gold)] md:hidden"
       aria-label="Mobile"
     >
       {items.map((i) => (
@@ -161,7 +161,7 @@ export async function WhatsAppButton() {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="fixed bottom-20 right-4 z-40 inline-flex min-h-12 items-center border border-[var(--ink)] bg-[var(--gold)] px-4 text-sm text-[var(--ink)] md:bottom-6"
+      className="fixed bottom-20 right-4 z-40 inline-flex min-h-12 items-center border border-[var(--gold)] bg-[var(--gold)] px-4 text-sm text-[var(--maroon-deep)] md:bottom-6"
     >
       WhatsApp<span className="hidden sm:inline"> {formatWhatsAppDisplay(brand.whatsapp)}</span>
     </a>
