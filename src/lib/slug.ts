@@ -17,9 +17,17 @@ export function filesFromForm(formData: FormData, name: string) {
     .filter((v): v is File => v instanceof File && v.size > 0);
 }
 
-export function normalizeSiteUrl(raw: string, fallback = "https://tavaruseere.com") {
-  const trimmed = raw.trim().replace(/\/+$/, "");
-  if (!trimmed) return fallback;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
+export function normalizeSiteUrl(raw?: string | null, fallback = "https://tavaruseere.com") {
+  const trimmed = String(raw ?? "")
+    .trim()
+    .replace(/^['"]+|['"]+$/g, "")
+    .replace(/\/+$/, "");
+  const candidate = !trimmed ? fallback : /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const u = new URL(candidate);
+    if (u.hostname !== "localhost" && !u.hostname.includes(".")) throw new Error("no host");
+    return `${u.protocol}//${u.host}`;
+  } catch {
+    return fallback;
+  }
 }

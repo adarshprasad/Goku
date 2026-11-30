@@ -4,7 +4,11 @@ import { normalizeSiteUrl } from "@/lib/slug";
 import { CANONICAL_SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
 
 const envSiteUrl = normalizeSiteUrl(
-  process.env.NEXT_PUBLIC_SITE_URL || process.env.AUTH_URL || process.env.NEXTAUTH_URL || CANONICAL_SITE_URL,
+  process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.AUTH_URL ||
+    process.env.NEXTAUTH_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
+    CANONICAL_SITE_URL,
 );
 
 export const brandDefaults = {
@@ -86,14 +90,18 @@ export type SiteBrand = Record<keyof typeof brandDefaults, string>;
 const KEYS = Object.keys(brandDefaults) as (keyof SiteBrand)[];
 
 export const getBrand = cache(async (): Promise<SiteBrand> => {
-  const rows = await prisma.setting.findMany({
-    where: { key: { in: KEYS as unknown as string[] } },
-  });
-  const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   const out: SiteBrand = { ...brandDefaults };
-  for (const key of KEYS) {
-    const v = map[key];
-    if (typeof v === "string" && v.trim()) out[key] = v;
+  try {
+    const rows = await prisma.setting.findMany({
+      where: { key: { in: KEYS as unknown as string[] } },
+    });
+    const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    for (const key of KEYS) {
+      const v = map[key];
+      if (typeof v === "string" && v.trim()) out[key] = v;
+    }
+  } catch {
+    // Build/preview can run without a reachable database.
   }
   out.siteUrl = normalizeSiteUrl(out.siteUrl || envSiteUrl);
   return out;

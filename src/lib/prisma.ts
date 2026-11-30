@@ -6,6 +6,8 @@ export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
     log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
+    datasourceUrl:
+      process.env.DATABASE_URL || "postgresql://127.0.0.1:5432/tavaru",
   });
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
