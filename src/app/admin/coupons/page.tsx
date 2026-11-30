@@ -41,7 +41,7 @@ export default async function AdminCoupons() {
         </select>
         <input name="value" type="number" defaultValue={10} className="min-h-11 w-full border border-[var(--line)] px-3" />
         <input name="min" type="number" placeholder="Min ₹" className="min-h-11 w-full border border-[var(--line)] px-3" />
-        <button className="min-h-11 bg-[var(--forest)] px-4 text-[var(--gold)]">Create</button>
+        <button className="min-h-11 bg-[var(--forest)] px-4 text-[var(--ink)]">Create</button>
       </form>
       <ul className="mt-8 space-y-3 text-sm">
         {coupons.map((c) => (

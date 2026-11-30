@@ -13,7 +13,7 @@ export default async function AdminJournal() {
         <input name="excerpt" placeholder="Short excerpt" className="min-h-11 w-full border border-[var(--line)] px-3" />
         <textarea name="body" rows={8} placeholder="Body" className="w-full border border-[var(--line)] px-3 py-2" />
         <input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
-        <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--gold)]">Publish</button>
+        <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--ink)]">Publish</button>
       </form>
       <div className="mt-10 space-y-8">
         {posts.map((p) => (
@@ -27,7 +27,7 @@ export default async function AdminJournal() {
             <input name="excerpt" defaultValue={p.excerpt} className="min-h-11 w-full border border-[var(--line)] px-3" />
             <textarea name="body" rows={8} defaultValue={p.body} className="w-full border border-[var(--line)] px-3 py-2" />
             <input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
-            <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--gold)]">Save</button>
+            <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--ink)]">Save</button>
           </form>
         ))}
       </div>

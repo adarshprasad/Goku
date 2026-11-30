@@ -29,7 +29,7 @@ export function ProductCard({ product }: { product: ProductCardProduct }) {
             />
           ) : null}
           {off > 0 ? (
-            <span className="absolute left-3 top-3 bg-[var(--gold)] px-2 py-1 text-[10px] uppercase tracking-wider text-[var(--maroon-deep)]">
+            <span className="absolute left-3 top-3 bg-[var(--gold)] px-2 py-1 text-[10px] uppercase tracking-wider text-[var(--ink)]">
               {off}% off
             </span>
           ) : null}

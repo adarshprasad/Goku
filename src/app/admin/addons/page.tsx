@@ -43,7 +43,7 @@ export default async function AdminAddons() {
         <input name="sku" placeholder="SKU" className="min-h-11 w-full border border-[var(--line)] px-3" />
         <input name="price" type="number" required placeholder="Price ₹" className="min-h-11 w-full border border-[var(--line)] px-3" />
         <input name="description" placeholder="Description" className="min-h-11 w-full border border-[var(--line)] px-3" />
-        <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--gold)]">Create</button>
+        <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--ink)]">Create</button>
       </form>
       <div className="mt-8 space-y-6">
         {addons.map((a) => (
@@ -54,7 +54,7 @@ export default async function AdminAddons() {
             <input name="sku" defaultValue={a.sku} className="min-h-11 w-full border border-[var(--line)] px-3" />
             <input name="price" type="number" defaultValue={Math.round(a.pricePaise / 100)} className="min-h-11 w-full border border-[var(--line)] px-3" />
             <input name="description" defaultValue={a.description} className="min-h-11 w-full border border-[var(--line)] px-3" />
-            <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--gold)]">Save</button>
+            <button className="min-h-11 bg-[var(--forest)] px-5 text-[var(--ink)]">Save</button>
           </form>
         ))}
       </div>

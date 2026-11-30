@@ -38,7 +38,7 @@ export default async function ReturnsPage() {
       <form action={createReturn} className="mt-8 space-y-3">
         <input name="number" required placeholder="Order number HDK-…" className="min-h-11 w-full border px-3" />
         <textarea name="reason" required placeholder="Reason" className="w-full border px-3 py-2" rows={4} />
-        <button className="min-h-11 bg-[var(--maroon)] px-5 text-[var(--gold)]">Request return</button>
+        <button className="min-h-11 bg-[var(--maroon)] px-5 text-[var(--ink)]">Request return</button>
       </form>
       <ul className="mt-8 space-y-3 text-sm">
         {reqs.map((r) => (

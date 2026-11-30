@@ -39,7 +39,7 @@ export default async function HomePage() {
           <div className="mt-10 flex flex-wrap gap-3">
             <Link
               href={brand.heroCtaHref}
-              className="inline-flex min-h-12 items-center bg-[var(--gold)] px-7 text-[var(--maroon-deep)]"
+              className="inline-flex min-h-12 items-center bg-[var(--gold)] px-7 text-[var(--ink)]"
             >
               {brand.heroCta}
             </Link>
@@ -123,7 +123,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="bg-[var(--maroon-deep)] py-20 text-[var(--gold)]">
+      <section className="bg-[var(--maroon-deep)] py-20 text-[var(--ink)]">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 md:grid-cols-4">
           {[
             [brand.promise1Title, brand.promise1Body],
@@ -131,9 +131,9 @@ export default async function HomePage() {
             [brand.promise3Title, brand.promise3Body || brand.shippingIndia],
             [brand.promise4Title, brand.promise4Body],
           ].map(([t, d]) => (
-            <div key={t} className="border border-[var(--gold)]/40 p-6">
-              <h3 className="font-serif text-xl text-[var(--gold)]">{t}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--gold)]/75">{d}</p>
+            <div key={t} className="border border-[var(--ink)]/25 p-6">
+              <h3 className="font-serif text-xl text-[var(--ink)]">{t}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--ink)]/75">{d}</p>
             </div>
           ))}
         </div>

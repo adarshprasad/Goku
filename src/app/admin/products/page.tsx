@@ -12,7 +12,7 @@ export default async function AdminProducts() {
     <div className="mx-auto max-w-5xl px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-serif text-4xl">Catalog</h1>
-        <Link href="/admin/products/new" className="inline-flex min-h-11 items-center bg-[var(--forest)] px-5 text-[var(--gold)]">
+        <Link href="/admin/products/new" className="inline-flex min-h-11 items-center bg-[var(--forest)] px-5 text-[var(--ink)]">
           Add a drape
         </Link>
       </div>

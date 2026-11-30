@@ -122,7 +122,7 @@ export function CheckoutForm({ email, defaultAddress, subtotalLabel, payNote }: 
       {error ? <p className="text-sm text-red-800">{error}</p> : null}
       <button
         disabled={pending}
-        className="min-h-12 w-full bg-[var(--forest)] text-[var(--gold)] disabled:opacity-60"
+        className="min-h-12 w-full bg-[var(--forest)] text-[var(--ink)] disabled:opacity-60"
       >
         {pending ? "Opening WhatsApp…" : "Order on WhatsApp"}
       </button>

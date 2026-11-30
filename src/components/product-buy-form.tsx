@@ -121,7 +121,7 @@ export function ProductBuyForm({
       </label>
       <div className="flex flex-wrap gap-3">
         <button
-          className="min-h-12 flex-1 bg-[var(--maroon)] px-6 text-[var(--gold)] disabled:opacity-40"
+          className="min-h-12 flex-1 bg-[var(--maroon)] px-6 text-[var(--ink)] disabled:opacity-40"
           disabled={!available}
         >
           Add to bag
