@@ -11,10 +11,13 @@ export function rupeesToPaise(raw: FormDataEntryValue | null) {
   return Math.round(Number(raw || 0) * 100);
 }
 
-export function filesFromForm(formData: FormData, name: string) {
+export const MAX_PHOTOS_PER_FIELD = 8;
+
+export function filesFromForm(formData: FormData, name: string, max = MAX_PHOTOS_PER_FIELD) {
   return formData
     .getAll(name)
-    .filter((v): v is File => v instanceof File && v.size > 0);
+    .filter((v): v is File => v instanceof File && v.size > 0)
+    .slice(0, max);
 }
 
 export function normalizeSiteUrl(raw?: string | null, fallback = "https://tavaruseere.com") {

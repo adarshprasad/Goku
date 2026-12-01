@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/admin";
 import { filesFromForm, rupeesToPaise, slugify } from "@/lib/slug";
@@ -39,11 +39,21 @@ async function uniqueVariantSku(raw: string, excludeId?: string) {
   }
 }
 
-async function attachVariantPhotos(productId: string, name: string, variantIds: { id: string }[], formData: FormData) {
+async function attachVariantPhotos(
+  productId: string,
+  name: string,
+  variantIds: { id: string }[],
+  formData: FormData,
+): Promise<{ queued: number; stored: number }> {
   const maxSort = await prisma.productImage.aggregate({ where: { productId }, _max: { sortOrder: true } });
   let sort = (maxSort._max.sortOrder ?? -1) + 1;
+  let queued = 0;
+  let stored = 0;
   for (let i = 0; i < variantIds.length; i++) {
-    const urls = await saveUploads(filesFromForm(formData, `variantPhotos_${i}`));
+    const files = filesFromForm(formData, `variantPhotos_${i}`);
+    queued += files.length;
+    const urls = await saveUploads(files);
+    stored += urls.length;
     for (const url of urls) {
       await prisma.productImage.create({
         data: { productId, variantId: variantIds[i].id, url, alt: name, sortOrder: sort++ },
@@ -60,6 +70,7 @@ async function attachVariantPhotos(productId: string, name: string, variantIds: 
       await prisma.productImage.update({ where: { id: img.id }, data: { variantId } });
     }
   }
+  return { queued, stored };
 }
 
 async function syncColorVariants(productId: string, skuBase: string, formData: FormData) {
@@ -150,17 +161,35 @@ async function syncColorVariants(productId: string, skuBase: string, formData: F
   });
 }
 
-export async function saveProduct(formData: FormData) {
+export type SaveProductState = { error?: string } | null;
+
+function finishSave(productId: string, photoWarn: boolean): never {
+  revalidatePath("/shop");
+  revalidatePath("/admin/products");
+  const q = new URLSearchParams({ saved: "1" });
+  if (photoWarn) q.set("photoWarn", "1");
+  redirect(`/admin/products/${productId}?${q.toString()}`);
+}
+
+export async function saveProduct(_prev: SaveProductState, formData: FormData): Promise<SaveProductState> {
+  try {
+    return await saveProductInner(formData);
+  } catch (e) {
+    unstable_rethrow(e);
+    return { error: e instanceof Error ? e.message : "Could not save this drape. Try fewer or smaller photos, then save again." };
+  }
+}
+
+async function saveProductInner(formData: FormData): Promise<SaveProductState> {
   await requireStaff();
   const id = String(formData.get("id") || "");
   const name = String(formData.get("name") || "").trim();
-  if (!name) throw new Error("Name is required.");
+  if (!name) return { error: "Name is required." };
   const slug = await uniqueSlug(String(formData.get("slug") || name), id || undefined);
   const pricePaise = rupeesToPaise(formData.get("price"));
   const mrpPaise = rupeesToPaise(formData.get("mrp")) || pricePaise;
   const collectionIds = formData.getAll("collectionId").map(String).filter(Boolean);
   const photos = filesFromForm(formData, "photos");
-  const urls = await saveUploads(photos);
 
   const data = {
     name,
@@ -195,15 +224,16 @@ export async function saveProduct(formData: FormData) {
   };
 
   if (id) {
-    await prisma.product.update({ where: { id }, data });
+    const sku = await uniqueSku(String(formData.get("sku") || data.color || "TAV"), id);
+    await prisma.product.update({ where: { id }, data: { ...data, sku } });
     await prisma.collectionProduct.deleteMany({ where: { productId: id } });
     if (collectionIds.length) {
       await prisma.collectionProduct.createMany({
         data: collectionIds.map((collectionId) => ({ collectionId, productId: id })),
       });
     }
-    const skuBase = String(formData.get("sku") || data.color || "TAV");
-    const variantIds = await syncColorVariants(id, skuBase, formData);
+    const variantIds = await syncColorVariants(id, sku, formData);
+    const urls = await saveUploads(photos);
     const maxSort = await prisma.productImage.aggregate({ where: { productId: id }, _max: { sortOrder: true } });
     let sort = (maxSort._max.sortOrder ?? -1) + 1;
     for (const url of urls) {
@@ -211,11 +241,9 @@ export async function saveProduct(formData: FormData) {
         data: { productId: id, url, alt: name, sortOrder: sort++ },
       });
     }
-    await attachVariantPhotos(id, name, variantIds, formData);
-    revalidatePath("/shop");
+    const variantPhotos = await attachVariantPhotos(id, name, variantIds, formData);
     revalidatePath(`/product/${slug}`);
-    revalidatePath("/admin/products");
-    redirect(`/admin/products/${id}`);
+    finishSave(id, photos.length !== urls.length || variantPhotos.queued !== variantPhotos.stored);
   }
 
   const sku = await uniqueSku(String(formData.get("sku") || `TAV-${Date.now()}`));
@@ -223,19 +251,20 @@ export async function saveProduct(formData: FormData) {
     data: {
       ...data,
       sku,
-      images: {
-        create: urls.map((url, i) => ({ url, alt: name, sortOrder: i })),
-      },
       collections: collectionIds.length
         ? { create: collectionIds.map((collectionId) => ({ collectionId })) }
         : undefined,
     },
   });
   const variantIds = await syncColorVariants(created.id, sku, formData);
-  await attachVariantPhotos(created.id, name, variantIds, formData);
-  revalidatePath("/shop");
-  revalidatePath("/admin/products");
-  redirect(`/admin/products/${created.id}`);
+  const urls = await saveUploads(photos);
+  if (urls.length) {
+    await prisma.productImage.createMany({
+      data: urls.map((url, i) => ({ productId: created.id, url, alt: name, sortOrder: i })),
+    });
+  }
+  const variantPhotos = await attachVariantPhotos(created.id, name, variantIds, formData);
+  finishSave(created.id, photos.length !== urls.length || variantPhotos.queued !== variantPhotos.stored);
 }
 
 export async function deleteProductImage(formData: FormData) {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { swatchHex } from "@/lib/colors";
+import { PhotoField } from "@/components/photo-field";
 
 export type ColorRow = {
   id: string;
@@ -93,16 +94,9 @@ export function ColorVariantEditor({ variants }: { variants: ColorRow[] }) {
           <button type="button" onClick={() => removeRow(i)} className="min-h-11 text-sm underline">
             Remove
           </button>
-          <label className="block text-sm md:col-span-5">
-            <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Photos for this colour</span>
-            <input
-              name={`variantPhotos_${i}`}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              multiple
-              className="mt-2 block w-full text-sm"
-            />
-          </label>
+          <div className="md:col-span-5">
+            <PhotoField name={`variantPhotos_${i}`} label={`Photos for ${row.color || "this colour"} only`} />
+          </div>
           {row.images?.length ? (
             <div className="flex flex-wrap gap-2 md:col-span-5">
               {row.images.map((img) => (

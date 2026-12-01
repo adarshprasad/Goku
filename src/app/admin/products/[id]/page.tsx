@@ -3,8 +3,15 @@ import { prisma } from "@/lib/prisma";
 import { ProductEditor } from "../product-form";
 import { deleteProduct } from "../actions";
 
-export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditProductPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string; photoWarn?: string }>;
+}) {
   const { id } = await params;
+  const notice = await searchParams;
   const [product, collections] = await Promise.all([
     prisma.product.findUnique({
       where: { id },
@@ -19,9 +26,19 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         <h1 className="font-serif text-4xl">Edit drape</h1>
         <form action={deleteProduct}>
           <input type="hidden" name="id" value={product.id} />
-          <button className="text-sm underline">Remove</button>
+          <button type="submit" className="text-sm underline">
+            Remove
+          </button>
         </form>
       </div>
+      {notice.saved ? (
+        <p role="status" className="mt-4 border border-[var(--line)] bg-[var(--ivory-2)] px-4 py-3 text-sm">
+          Drape saved.
+          {notice.photoWarn
+            ? " Some photos were skipped (use JPEG/PNG/WebP/GIF, 8 MB or smaller, up to 8 per field)."
+            : " Photos already on this drape stay unless you queued new ones."}
+        </p>
+      ) : null}
       <ProductEditor
         collections={collections}
         product={{

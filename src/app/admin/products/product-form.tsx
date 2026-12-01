@@ -1,5 +1,10 @@
+"use client";
+
+import { useActionState, useTransition } from "react";
+import { useFormStatus } from "react-dom";
 import { saveProduct, deleteProductImage } from "./actions";
 import { ColorVariantEditor, type ColorRow } from "@/components/color-variant-editor";
+import { PhotoField } from "@/components/photo-field";
 
 type CollectionOpt = { id: string; name: string };
 
@@ -107,6 +112,34 @@ function Inp({
   );
 }
 
+function SaveButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending} className="min-h-12 bg-[var(--forest)] px-8 text-[var(--ivory)] disabled:opacity-60">
+      {pending ? "Saving drape…" : "Save drape"}
+    </button>
+  );
+}
+
+function RemovePhotoButton({ imageId, productId }: { imageId: string; productId: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <button
+      type="button"
+      disabled={pending}
+      onClick={() => {
+        const fd = new FormData();
+        fd.set("imageId", imageId);
+        fd.set("productId", productId);
+        start(() => deleteProductImage(fd));
+      }}
+      className="text-xs underline disabled:opacity-60"
+    >
+      {pending ? "Removing…" : "Remove photo"}
+    </button>
+  );
+}
+
 export function ProductEditor({
   product,
   collections,
@@ -115,9 +148,16 @@ export function ProductEditor({
   collections: CollectionOpt[];
 }) {
   const p = product ?? empty;
+  const [state, action] = useActionState(saveProduct, null);
+
   return (
-    <form action={saveProduct} className="mt-8 space-y-5">
+    <form action={action} className="mt-8 space-y-5">
       {p.id ? <input type="hidden" name="id" value={p.id} /> : null}
+      {state?.error ? (
+        <p role="alert" className="border border-[var(--forest)] bg-[var(--ivory-2)] px-4 py-3 text-sm">
+          {state.error}
+        </p>
+      ) : null}
       <div className="grid gap-5 md:grid-cols-2">
         <Inp name="name" label="Name" defaultValue={p.name} />
         <Inp name="sku" label="Base SKU" defaultValue={p.sku} />
@@ -190,20 +230,17 @@ export function ProductEditor({
                   ))}
                 </select>
               </label>
-              <form action={deleteProductImage} className="mt-2">
-                <input type="hidden" name="imageId" value={img.id} />
-                <input type="hidden" name="productId" value={p.id} />
-                <button className="text-xs underline">Remove photo</button>
-              </form>
+              {p.id ? <RemovePhotoButton imageId={img.id} productId={p.id} /> : null}
             </div>
           ))}
         </div>
       ) : null}
-      <label className="block text-sm">
-        <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Shared photographs (all colours)</span>
-        <input name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple className="mt-2 block w-full text-sm" />
-      </label>
-      <button className="min-h-12 bg-[var(--forest)] px-8 text-[var(--ivory)]">Save drape</button>
+      <PhotoField
+        name="photos"
+        label="Shared photographs (all colours)"
+        hint="Optional. JPEG, PNG, WebP, or GIF. Up to 8 photos, 8 MB each. Colour-specific photos belong on the colour row above — leave those empty unless you mean to add them."
+      />
+      <SaveButton />
     </form>
   );
 }

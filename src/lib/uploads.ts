@@ -26,8 +26,12 @@ export async function saveUpload(file: File | null | undefined, folder = "upload
 export async function saveUploads(list: File[], folder = "uploads"): Promise<string[]> {
   const urls: string[] = [];
   for (const file of list) {
-    const url = await saveUpload(file, folder);
-    if (url) urls.push(url);
+    try {
+      const url = await saveUpload(file, folder);
+      if (url) urls.push(url);
+    } catch {
+      // Skip a bad file so the rest of the drape still saves.
+    }
   }
   return urls;
 }
