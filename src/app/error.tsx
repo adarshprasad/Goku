@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 export default function ShopError({
   error,
   reset,
@@ -19,12 +21,12 @@ export default function ShopError({
         <button type="button" onClick={reset} className="min-h-11 border border-[var(--line)] px-4">
           Try again
         </button>
-        <a href="/admin/products" className="inline-flex min-h-11 items-center border border-[var(--line)] px-4">
+        <Link href="/admin/products" className="inline-flex min-h-11 items-center border border-[var(--line)] px-4">
           Catalog
-        </a>
-        <a href="/login" className="inline-flex min-h-11 items-center bg-[var(--forest)] px-4 text-[var(--ivory)]">
+        </Link>
+        <Link href="/login" className="inline-flex min-h-11 items-center bg-[var(--forest)] px-4 text-[var(--ivory)]">
           Sign in
-        </a>
+        </Link>
       </div>
     </div>
   );
