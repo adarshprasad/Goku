@@ -35,7 +35,15 @@ export function ProductColorExperience({
         {shown.length === 0 ? <div className="aspect-[3/4] bg-[var(--ivory-2)]" /> : null}
         {shown.map((img) => (
           <div key={img.id} className="relative aspect-[3/4] overflow-hidden bg-[var(--ivory-2)]">
-            <Image src={img.url} alt={img.alt} fill className="object-cover" sizes="50vw" priority={img.id === shown[0]?.id} />
+            <Image
+              src={img.url}
+              alt={img.alt}
+              fill
+              unoptimized={img.url.startsWith("/uploads")}
+              className="object-cover"
+              sizes="50vw"
+              priority={img.id === shown[0]?.id}
+            />
           </div>
         ))}
       </div>

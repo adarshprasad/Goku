@@ -24,6 +24,7 @@ export function ProductCard({ product }: { product: ProductCardProduct }) {
               src={img.url}
               alt={img.alt}
               fill
+              unoptimized={img.url.startsWith("/uploads")}
               sizes="(max-width: 768px) 50vw, 25vw"
               className="object-cover transition duration-700 group-hover:scale-105"
             />

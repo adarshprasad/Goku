@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useTransition } from "react";
-import { useFormStatus } from "react-dom";
-import { saveProduct, deleteProductImage } from "./actions";
+import { useState, useTransition, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { saveProduct, uploadProductPhoto, deleteProductImage } from "./actions";
 import { ColorVariantEditor, type ColorRow } from "@/components/color-variant-editor";
 import { PhotoField } from "@/components/photo-field";
+import { compressImageFile } from "@/lib/compress-image";
 
 type CollectionOpt = { id: string; name: string };
 
@@ -112,11 +113,10 @@ function Inp({
   );
 }
 
-function SaveButton() {
-  const { pending } = useFormStatus();
+function SaveButton({ pending, label }: { pending: boolean; label: string }) {
   return (
     <button type="submit" disabled={pending} className="min-h-12 bg-[var(--forest)] px-8 text-[var(--ivory)] disabled:opacity-60">
-      {pending ? "Saving drape…" : "Save drape"}
+      {pending ? label : "Save drape"}
     </button>
   );
 }
@@ -148,14 +148,64 @@ export function ProductEditor({
   collections: CollectionOpt[];
 }) {
   const p = product ?? empty;
-  const [state, action] = useActionState(saveProduct, null);
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [progress, setProgress] = useState("Saving drape…");
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setPending(true);
+    setProgress("Saving drape…");
+    try {
+      const raw = new FormData(e.currentTarget);
+      const meta = new FormData();
+      const uploads: { field: string; file: File }[] = [];
+      for (const [key, value] of raw.entries()) {
+        if (value instanceof File) {
+          if (value.size > 0) uploads.push({ field: key, file: value });
+        } else {
+          meta.append(key, value);
+        }
+      }
+      const saved = await saveProduct(null, meta);
+      if (saved?.error || !saved?.id) {
+        setError(saved?.error || "Could not save this drape.");
+        return;
+      }
+      let photoWarn = false;
+      for (let i = 0; i < uploads.length; i++) {
+        setProgress(`Uploading photo ${i + 1} of ${uploads.length}…`);
+        const compressed = await compressImageFile(uploads[i].file);
+        const photo = new FormData();
+        photo.set("productId", saved.id);
+        photo.set("field", uploads[i].field);
+        photo.set("file", compressed);
+        const up = await uploadProductPhoto(photo);
+        if (up.error) photoWarn = true;
+      }
+      const q = new URLSearchParams({ saved: "1" });
+      if (photoWarn) q.set("photoWarn", "1");
+      router.push(`/admin/products/${saved.id}?${q.toString()}`);
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "The save did not finish. Open Catalog — the drape may already be there. If not, save again with one smaller photo.",
+      );
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <form action={action} className="mt-8 space-y-5">
+    <form onSubmit={handleSubmit} className="mt-8 space-y-5">
       {p.id ? <input type="hidden" name="id" value={p.id} /> : null}
-      {state?.error ? (
+      {error ? (
         <p role="alert" className="border border-[var(--forest)] bg-[var(--ivory-2)] px-4 py-3 text-sm">
-          {state.error}
+          {error}
         </p>
       ) : null}
       <div className="grid gap-5 md:grid-cols-2">
@@ -238,9 +288,9 @@ export function ProductEditor({
       <PhotoField
         name="photos"
         label="Shared photographs (all colours)"
-        hint="Optional. JPEG, PNG, WebP, or GIF. Up to 8 photos, 8 MB each. Colour-specific photos belong on the colour row above — leave those empty unless you mean to add them."
+        hint="Optional. Phone photos are shrunk before upload. Add a few at a time if a save failed."
       />
-      <SaveButton />
+      <SaveButton pending={pending} label={progress} />
     </form>
   );
 }

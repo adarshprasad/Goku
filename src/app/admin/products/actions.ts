@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -8,35 +9,46 @@ import { filesFromForm, rupeesToPaise, slugify } from "@/lib/slug";
 import { saveUploads } from "@/lib/uploads";
 import { swatchHex } from "@/lib/colors";
 
+function prismaMessage(e: unknown) {
+  if (e && typeof e === "object" && "code" in e) {
+    const code = String((e as { code: string }).code);
+    if (code === "P2002") return "That name, SKU, or colour SKU is already used. Change Base SKU or the colour SKU, then save again.";
+    if (code === "P2024") return "The database was busy. Wait a few seconds and save again.";
+    if (code === "P1001" || code === "P1002") return "Cannot reach Postgres. On the Fedora box start it, then save again.";
+  }
+  return e instanceof Error ? e.message : "Could not save this drape. Try again with one smaller photo.";
+}
+
 async function uniqueSlug(base: string, excludeId?: string) {
   let slug = slugify(base);
-  let n = 2;
-  while (true) {
+  for (let n = 2; n < 40; n++) {
     const found = await prisma.product.findUnique({ where: { slug } });
     if (!found || found.id === excludeId) return slug;
-    slug = `${slugify(base)}-${n++}`;
+    slug = `${slugify(base)}-${n}`;
   }
+  return `${slugify(base)}-${randomBytes(3).toString("hex")}`;
 }
 
 async function uniqueSku(raw: string, excludeId?: string) {
-  let sku = raw.trim().toUpperCase() || `TAV-${Date.now()}`;
-  let n = 2;
-  while (true) {
+  const seed = raw.trim().toUpperCase().replace(/\s+/g, "-") || `TAV-${Date.now().toString(36)}`;
+  let sku = seed;
+  for (let n = 2; n < 40; n++) {
     const found = await prisma.product.findUnique({ where: { sku } });
     if (!found || found.id === excludeId) return sku;
-    sku = `${raw.trim().toUpperCase() || "TAV"}-${n++}`;
+    sku = `${seed}-${n}`;
   }
+  return `${seed}-${randomBytes(3).toString("hex")}`;
 }
 
 async function uniqueVariantSku(raw: string, excludeId?: string) {
-  const base = raw.trim().toUpperCase().replace(/\s+/g, "-") || `TAV-${Date.now()}`;
+  const base = raw.trim().toUpperCase().replace(/\s+/g, "-") || `TAV-${Date.now().toString(36)}`;
   let sku = base;
-  let n = 2;
-  while (true) {
+  for (let n = 2; n < 40; n++) {
     const found = await prisma.productVariant.findUnique({ where: { sku } });
     if (!found || found.id === excludeId) return sku;
-    sku = `${base}-${n++}`;
+    sku = `${base}-${n}`;
   }
+  return `${base}-${randomBytes(3).toString("hex")}`;
 }
 
 async function attachVariantPhotos(
@@ -161,14 +173,12 @@ async function syncColorVariants(productId: string, skuBase: string, formData: F
   });
 }
 
-export type SaveProductState = { error?: string } | null;
+export type SaveProductState = { error?: string; id?: string } | null;
 
-function finishSave(productId: string, photoWarn: boolean): never {
-  revalidatePath("/shop");
+function touchProduct(productId: string, slug: string) {
   revalidatePath("/admin/products");
-  const q = new URLSearchParams({ saved: "1" });
-  if (photoWarn) q.set("photoWarn", "1");
-  redirect(`/admin/products/${productId}?${q.toString()}`);
+  revalidatePath(`/admin/products/${productId}`);
+  revalidatePath(`/product/${slug}`);
 }
 
 export async function saveProduct(_prev: SaveProductState, formData: FormData): Promise<SaveProductState> {
@@ -176,7 +186,43 @@ export async function saveProduct(_prev: SaveProductState, formData: FormData): 
     return await saveProductInner(formData);
   } catch (e) {
     unstable_rethrow(e);
-    return { error: e instanceof Error ? e.message : "Could not save this drape. Try fewer or smaller photos, then save again." };
+    return { error: prismaMessage(e) };
+  }
+}
+
+export async function uploadProductPhoto(formData: FormData): Promise<{ error?: string }> {
+  try {
+    await requireStaff();
+    const productId = String(formData.get("productId") || "");
+    const field = String(formData.get("field") || "photos");
+    const file = formData.get("file");
+    if (!productId) return { error: "Missing drape id." };
+    if (!(file instanceof File) || !file.size) return {};
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      include: { variants: { orderBy: { sortOrder: "asc" }, select: { id: true } } },
+    });
+    if (!product) return { error: "That drape is gone. Open Catalog and add it again." };
+    const urls = await saveUploads([file]);
+    if (!urls.length) return { error: `${file.name} was skipped. Use JPEG or PNG under 8 MB.` };
+    let variantId: string | null = null;
+    const indexMatch = /^variantPhotos_(\d+)$/.exec(field);
+    if (indexMatch) variantId = product.variants[Number(indexMatch[1])]?.id ?? null;
+    const maxSort = await prisma.productImage.aggregate({ where: { productId }, _max: { sortOrder: true } });
+    await prisma.productImage.create({
+      data: {
+        productId,
+        variantId,
+        url: urls[0],
+        alt: product.name,
+        sortOrder: (maxSort._max.sortOrder ?? -1) + 1,
+      },
+    });
+    touchProduct(productId, product.slug);
+    return {};
+  } catch (e) {
+    unstable_rethrow(e);
+    return { error: prismaMessage(e) };
   }
 }
 
@@ -189,7 +235,6 @@ async function saveProductInner(formData: FormData): Promise<SaveProductState> {
   const pricePaise = rupeesToPaise(formData.get("price"));
   const mrpPaise = rupeesToPaise(formData.get("mrp")) || pricePaise;
   const collectionIds = formData.getAll("collectionId").map(String).filter(Boolean);
-  const photos = filesFromForm(formData, "photos");
 
   const data = {
     name,
@@ -233,17 +278,9 @@ async function saveProductInner(formData: FormData): Promise<SaveProductState> {
       });
     }
     const variantIds = await syncColorVariants(id, sku, formData);
-    const urls = await saveUploads(photos);
-    const maxSort = await prisma.productImage.aggregate({ where: { productId: id }, _max: { sortOrder: true } });
-    let sort = (maxSort._max.sortOrder ?? -1) + 1;
-    for (const url of urls) {
-      await prisma.productImage.create({
-        data: { productId: id, url, alt: name, sortOrder: sort++ },
-      });
-    }
-    const variantPhotos = await attachVariantPhotos(id, name, variantIds, formData);
-    revalidatePath(`/product/${slug}`);
-    finishSave(id, photos.length !== urls.length || variantPhotos.queued !== variantPhotos.stored);
+    await attachVariantPhotos(id, name, variantIds, formData);
+    touchProduct(id, slug);
+    return { id };
   }
 
   const sku = await uniqueSku(String(formData.get("sku") || `TAV-${Date.now()}`));
@@ -257,14 +294,9 @@ async function saveProductInner(formData: FormData): Promise<SaveProductState> {
     },
   });
   const variantIds = await syncColorVariants(created.id, sku, formData);
-  const urls = await saveUploads(photos);
-  if (urls.length) {
-    await prisma.productImage.createMany({
-      data: urls.map((url, i) => ({ productId: created.id, url, alt: name, sortOrder: i })),
-    });
-  }
-  const variantPhotos = await attachVariantPhotos(created.id, name, variantIds, formData);
-  finishSave(created.id, photos.length !== urls.length || variantPhotos.queued !== variantPhotos.stored);
+  await attachVariantPhotos(created.id, name, variantIds, formData);
+  touchProduct(created.id, slug);
+  return { id: created.id };
 }
 
 export async function deleteProductImage(formData: FormData) {
