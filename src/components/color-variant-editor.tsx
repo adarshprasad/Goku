@@ -1,9 +1,9 @@
 "use client";
 
-import { forwardRef, useImperativeHandle, useState } from "react";
+import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { swatchHex } from "@/lib/colors";
 import { PhotoField } from "@/components/photo-field";
-import { serializeVariants } from "@/lib/variants-form";
+import { serializeVariants, type VariantDraft } from "@/lib/variants-form";
 
 export type ColorRow = {
   id: string;
@@ -15,8 +15,10 @@ export type ColorRow = {
   uid?: string;
 };
 
+export type ColorUpload = { index: number; files: File[] };
+
 export type ColorVariantEditorHandle = {
-  getRows: () => ColorRow[];
+  getPayload: () => { rows: VariantDraft[]; photos: ColorUpload[] };
 };
 
 function newUid() {
@@ -30,10 +32,27 @@ export const ColorVariantEditor = forwardRef<ColorVariantEditorHandle, { variant
         ? variants.map((v) => ({ ...v, uid: v.id || newUid() }))
         : [{ id: "", color: "", hex: "#284232", sku: "", stock: 1, uid: newUid() }],
     );
+    const [photosByUid, setPhotosByUid] = useState<Record<string, File[]>>({});
+    const rowsRef = useRef(rows);
+    const photosRef = useRef(photosByUid);
+    rowsRef.current = rows;
+    photosRef.current = photosByUid;
 
-    useImperativeHandle(ref, () => ({
-      getRows: () => rows,
-    }));
+    useImperativeHandle(
+      ref,
+      () => ({
+        getPayload: () => {
+          const current = rowsRef.current;
+          return {
+            rows: current.map(({ id, color, hex, sku, stock }) => ({ id, color, hex, sku, stock })),
+            photos: current
+              .map((row, index) => ({ index, files: photosRef.current[row.uid || ""] ?? [] }))
+              .filter((p) => p.files.length > 0),
+          };
+        },
+      }),
+      [],
+    );
 
     function addRow() {
       setRows((r) => [...r, { id: "", color: "", hex: "#284232", sku: "", stock: 1, uid: newUid() }]);
@@ -47,8 +66,7 @@ export const ColorVariantEditor = forwardRef<ColorVariantEditorHandle, { variant
       <fieldset className="space-y-3 border border-[var(--line)] p-4">
         <legend className="px-1 text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Colour inventory</legend>
         <p className="text-sm text-[var(--muted)]">
-          Each colour is its own stock. Put photos on that colour’s row. Shared photographs below are for all colours —
-          leave that empty unless you mean to add a common photo.
+          Put a photo on the colour row you are adding. Do not use Shared photographs below for a single new colour.
         </p>
         <input type="hidden" name="variantsJson" value={serializeVariants(rows)} />
         {rows.map((row, i) => (
@@ -107,7 +125,13 @@ export const ColorVariantEditor = forwardRef<ColorVariantEditorHandle, { variant
               Remove
             </button>
             <div className="md:col-span-5">
-              <PhotoField name={`variantPhotos_${i}`} label={`Photos for ${row.color || "this colour"} only`} />
+              <PhotoField
+                label={`Photos for ${row.color || "this colour"} only`}
+                onFiles={(files) => {
+                  const uid = row.uid || "";
+                  setPhotosByUid((prev) => ({ ...prev, [uid]: files }));
+                }}
+              />
             </div>
             {row.images?.length ? (
               <div className="flex flex-wrap gap-2 md:col-span-5">

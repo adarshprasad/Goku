@@ -6,7 +6,7 @@ import { saveProduct, uploadProductPhoto, deleteProductImage } from "./actions";
 import { ColorVariantEditor, type ColorRow, type ColorVariantEditorHandle } from "@/components/color-variant-editor";
 import { PhotoField } from "@/components/photo-field";
 import { compressImageFile } from "@/lib/compress-image";
-import { serializeVariants, variantIdForPhotoField } from "@/lib/variants-form";
+import { serializeVariants } from "@/lib/variants-form";
 
 type CollectionOpt = { id: string; name: string };
 
@@ -157,6 +157,7 @@ export function ProductEditor({
     Object.fromEntries(p.images.map((img) => [img.id, img.variantId ?? ""])),
   );
   const colorsRef = useRef<ColorVariantEditorHandle>(null);
+  const [sharedPhotos, setSharedPhotos] = useState<File[]>([]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -167,38 +168,42 @@ export function ProductEditor({
       const form = e.currentTarget;
       const raw = new FormData(form);
       const meta = new FormData();
-      const uploads: { field: string; file: File }[] = [];
       for (const [key, value] of raw.entries()) {
         if (value instanceof File) continue;
         meta.append(key, value);
       }
-      form.querySelectorAll<HTMLInputElement>("input[data-photo-field]").forEach((input) => {
-        const field = input.dataset.photoField || "photos";
-        Array.from(input.files ?? []).forEach((file) => {
-          if (file.size > 0) uploads.push({ field, file });
-        });
-      });
-      const liveRows = colorsRef.current?.getRows();
-      if (liveRows?.length) meta.set("variantsJson", serializeVariants(liveRows));
+      const payload = colorsRef.current?.getPayload();
+      const liveRows = payload?.rows ?? [];
+      if (liveRows.length) meta.set("variantsJson", serializeVariants(liveRows));
       const saved = await saveProduct(null, meta);
       if (saved?.error || !saved?.id) {
         setError(saved?.error || "Could not save this drape.");
         return;
       }
       const variantIds = saved.variantIds ?? [];
+      if (liveRows.length && variantIds.length < liveRows.length) {
+        setError(`Saved ${variantIds.length} colour(s) but the form has ${liveRows.length}. Save again.`);
+        return;
+      }
       let photoWarn = false;
-      for (let i = 0; i < uploads.length; i++) {
-        const mapped = variantIdForPhotoField(uploads[i].field, variantIds);
-        if (mapped.error) {
+      const jobs: { variantId: string | null; file: File }[] = [];
+      for (const file of sharedPhotos) jobs.push({ variantId: null, file });
+      for (const item of payload?.photos ?? []) {
+        const variantId = variantIds[item.index];
+        if (!variantId) {
           photoWarn = true;
           continue;
         }
-        setProgress(`Uploading photo ${i + 1} of ${uploads.length}…`);
-        const compressed = await compressImageFile(uploads[i].file);
+        for (const file of item.files) jobs.push({ variantId, file });
+      }
+      for (let i = 0; i < jobs.length; i++) {
+        setProgress(`Uploading photo ${i + 1} of ${jobs.length}…`);
+        const compressed = await compressImageFile(jobs[i].file);
         const photo = new FormData();
         photo.set("productId", saved.id);
-        photo.set("field", uploads[i].field);
-        if (mapped.variantId) photo.set("variantId", mapped.variantId);
+        const colourId = jobs[i].variantId;
+        photo.set("field", colourId ? "colour" : "photos");
+        if (colourId) photo.set("variantId", colourId);
         photo.set("file", compressed);
         const up = await uploadProductPhoto(photo);
         if (up.error) photoWarn = true;
@@ -307,9 +312,9 @@ export function ProductEditor({
         </div>
       ) : null}
       <PhotoField
-        name="photos"
         label="Shared photographs (all colours)"
-        hint="Optional. Only pick files here if they should show for every colour. Leave empty when you are adding a photo for one colour above."
+        hint="Leave empty when adding a photo for one new colour. A photo here shows for every colour that does not have its own photos."
+        onFiles={setSharedPhotos}
       />
       <SaveButton pending={pending} label={progress} />
     </form>

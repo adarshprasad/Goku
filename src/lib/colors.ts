@@ -69,6 +69,7 @@ export function imagesForVariant<T extends { variantId?: string | null }>(images
   if (variantId) {
     const own = images.filter((i) => i.variantId === variantId);
     if (own.length) return own;
+    return images.filter((i) => !i.variantId);
   }
   const shared = images.filter((i) => !i.variantId);
   return shared.length ? shared : images;

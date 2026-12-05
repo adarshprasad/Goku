@@ -3,20 +3,25 @@
 import { useRef, useState } from "react";
 
 export function PhotoField({
-  name,
   label,
   hint,
+  onFiles,
 }: {
-  name: string;
   label: string;
   hint?: string;
+  onFiles?: (files: File[]) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
 
+  function apply(next: File[]) {
+    setFiles(next);
+    onFiles?.(next);
+  }
+
   function clear() {
     if (inputRef.current) inputRef.current.value = "";
-    setFiles([]);
+    apply([]);
   }
 
   return (
@@ -25,11 +30,10 @@ export function PhotoField({
       {hint ? <p className="mt-1 text-sm text-[var(--muted)]">{hint}</p> : null}
       <input
         ref={inputRef}
-        data-photo-field={name}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/gif"
         multiple
-        onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+        onChange={(e) => apply(Array.from(e.target.files ?? []))}
         className="mt-2 block w-full text-sm"
       />
       {files.length ? (
