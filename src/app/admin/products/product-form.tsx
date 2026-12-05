@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
+import { useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { saveProduct, uploadProductPhoto, deleteProductImage } from "./actions";
-import { ColorVariantEditor, type ColorRow } from "@/components/color-variant-editor";
+import { ColorVariantEditor, type ColorRow, type ColorVariantEditorHandle } from "@/components/color-variant-editor";
 import { PhotoField } from "@/components/photo-field";
 import { compressImageFile } from "@/lib/compress-image";
+import { serializeVariants, variantIdForPhotoField } from "@/lib/variants-form";
 
 type CollectionOpt = { id: string; name: string };
 
@@ -155,6 +156,7 @@ export function ProductEditor({
   const [imageAssign, setImageAssign] = useState<Record<string, string>>(() =>
     Object.fromEntries(p.images.map((img) => [img.id, img.variantId ?? ""])),
   );
+  const colorsRef = useRef<ColorVariantEditorHandle>(null);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -176,18 +178,27 @@ export function ProductEditor({
           if (file.size > 0) uploads.push({ field, file });
         });
       });
+      const liveRows = colorsRef.current?.getRows();
+      if (liveRows?.length) meta.set("variantsJson", serializeVariants(liveRows));
       const saved = await saveProduct(null, meta);
       if (saved?.error || !saved?.id) {
         setError(saved?.error || "Could not save this drape.");
         return;
       }
+      const variantIds = saved.variantIds ?? [];
       let photoWarn = false;
       for (let i = 0; i < uploads.length; i++) {
+        const mapped = variantIdForPhotoField(uploads[i].field, variantIds);
+        if (mapped.error) {
+          photoWarn = true;
+          continue;
+        }
         setProgress(`Uploading photo ${i + 1} of ${uploads.length}…`);
         const compressed = await compressImageFile(uploads[i].file);
         const photo = new FormData();
         photo.set("productId", saved.id);
         photo.set("field", uploads[i].field);
+        if (mapped.variantId) photo.set("variantId", mapped.variantId);
         photo.set("file", compressed);
         const up = await uploadProductPhoto(photo);
         if (up.error) photoWarn = true;
@@ -242,7 +253,7 @@ export function ProductEditor({
         <Inp name="border" label="Border" defaultValue={p.border} />
         <Inp name="pallu" label="Pallu" defaultValue={p.pallu} />
       </div>
-      <ColorVariantEditor variants={p.variants} />
+      <ColorVariantEditor ref={colorsRef} variants={p.variants} />
       <fieldset>
         <legend className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Collections</legend>
         <div className="mt-3 flex flex-wrap gap-3">
@@ -298,7 +309,7 @@ export function ProductEditor({
       <PhotoField
         name="photos"
         label="Shared photographs (all colours)"
-        hint="Optional. Phone photos are shrunk before upload. Add a few at a time if a save failed."
+        hint="Optional. Only pick files here if they should show for every colour. Leave empty when you are adding a photo for one colour above."
       />
       <SaveButton pending={pending} label={progress} />
     </form>

@@ -54,6 +54,17 @@ export function parseVariantsJson(formData: FormData): VariantDraft[] {
   }));
 }
 
+/** Shared gallery uses field "photos". Colour rows use variantPhotos_0, _1, … in form order. */
+export function variantIdForPhotoField(field: string, variantIds: string[]): { variantId: string | null; error?: string } {
+  if (!field || field === "photos") return { variantId: null };
+  const match = /^variantPhotos_(\d+)$/.exec(field);
+  if (!match) return { variantId: null, error: "Unknown photo field." };
+  const index = Number(match[1]);
+  const variantId = variantIds[index];
+  if (!variantId) return { variantId: null, error: `No colour at position ${index + 1} to attach that photo.` };
+  return { variantId };
+}
+
 export function parseImageAssignments(formData: FormData): Record<string, string> {
   const raw = String(formData.get("imageVariantsJson") || "").trim();
   if (raw) {

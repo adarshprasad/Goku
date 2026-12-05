@@ -8,7 +8,7 @@ import { requireStaff } from "@/lib/admin";
 import { rupeesToPaise, slugify } from "@/lib/slug";
 import { saveUploads } from "@/lib/uploads";
 import { swatchHex } from "@/lib/colors";
-import { parseImageAssignments, parseVariantsJson, type VariantDraft } from "@/lib/variants-form";
+import { parseImageAssignments, parseVariantsJson, variantIdForPhotoField, type VariantDraft } from "@/lib/variants-form";
 
 function prismaMessage(e: unknown) {
   if (e && typeof e === "object" && "code" in e) {
@@ -52,10 +52,10 @@ async function uniqueVariantSku(raw: string, excludeId?: string) {
   return `${base}-${randomBytes(3).toString("hex")}`;
 }
 
-async function applyImageAssignments(productId: string, variantIds: { id: string }[], formData: FormData) {
+async function applyImageAssignments(productId: string, variantIds: string[], formData: FormData) {
   const assigns = parseImageAssignments(formData);
   const existing = await prisma.productImage.findMany({ where: { productId } });
-  const valid = new Set(variantIds.map((v) => v.id));
+  const valid = new Set(variantIds);
   for (const img of existing) {
     if (!(img.id in assigns)) continue;
     const raw = assigns[img.id];
@@ -69,6 +69,7 @@ async function applyImageAssignments(productId: string, variantIds: { id: string
 async function syncColorVariants(productId: string, skuBase: string, rows: VariantDraft[]) {
   const existing = await prisma.productVariant.findMany({ where: { productId } });
   const keep = new Set<string>();
+  const orderedIds: string[] = [];
   const count = rows.length;
 
   for (let i = 0; i < count; i++) {
@@ -90,6 +91,7 @@ async function syncColorVariants(productId: string, skuBase: string, rows: Varia
         },
       });
       keep.add(id);
+      orderedIds.push(id);
     } else {
       const created = await prisma.productVariant.create({
         data: {
@@ -103,6 +105,7 @@ async function syncColorVariants(productId: string, skuBase: string, rows: Varia
         },
       });
       keep.add(created.id);
+      orderedIds.push(created.id);
     }
   }
 
@@ -142,14 +145,10 @@ async function syncColorVariants(productId: string, skuBase: string, rows: Varia
     },
   });
 
-  return prisma.productVariant.findMany({
-    where: { productId },
-    orderBy: { sortOrder: "asc" },
-    select: { id: true },
-  });
+  return orderedIds;
 }
 
-export type SaveProductState = { error?: string; id?: string } | null;
+export type SaveProductState = { error?: string; id?: string; variantIds?: string[] } | null;
 
 function touchProduct(productId: string, slug: string) {
   revalidatePath("/admin/products");
@@ -171,6 +170,7 @@ export async function uploadProductPhoto(formData: FormData): Promise<{ error?: 
     await requireStaff();
     const productId = String(formData.get("productId") || "");
     const field = String(formData.get("field") || "photos");
+    const explicitVariantId = String(formData.get("variantId") || "").trim();
     const file = formData.get("file");
     if (!productId) return { error: "Missing drape id." };
     if (!(file instanceof File) || !file.size) return {};
@@ -179,11 +179,18 @@ export async function uploadProductPhoto(formData: FormData): Promise<{ error?: 
       include: { variants: { orderBy: { sortOrder: "asc" }, select: { id: true } } },
     });
     if (!product) return { error: "That drape is gone. Open Catalog and add it again." };
+    const mapped = explicitVariantId
+      ? product.variants.some((v) => v.id === explicitVariantId)
+        ? { variantId: explicitVariantId }
+        : { variantId: null as string | null, error: "That colour is not on this drape." }
+      : variantIdForPhotoField(
+          field,
+          product.variants.map((v) => v.id),
+        );
+    if (mapped.error) return { error: mapped.error };
     const urls = await saveUploads([file]);
     if (!urls.length) return { error: `${file.name} was skipped. Use JPEG or PNG under 8 MB.` };
-    let variantId: string | null = null;
-    const indexMatch = /^variantPhotos_(\d+)$/.exec(field);
-    if (indexMatch) variantId = product.variants[Number(indexMatch[1])]?.id ?? null;
+    const variantId = mapped.variantId;
     const maxSort = await prisma.productImage.aggregate({ where: { productId }, _max: { sortOrder: true } });
     await prisma.productImage.create({
       data: {
@@ -257,7 +264,7 @@ async function saveProductInner(formData: FormData): Promise<SaveProductState> {
     const variantIds = await syncColorVariants(id, sku, variantRows);
     await applyImageAssignments(id, variantIds, formData);
     touchProduct(id, slug);
-    return { id };
+    return { id, variantIds };
   }
 
   const sku = await uniqueSku(String(formData.get("sku") || `TAV-${Date.now()}`));
@@ -273,7 +280,7 @@ async function saveProductInner(formData: FormData): Promise<SaveProductState> {
   const variantIds = await syncColorVariants(created.id, sku, variantRows);
   await applyImageAssignments(created.id, variantIds, formData);
   touchProduct(created.id, slug);
-  return { id: created.id };
+  return { id: created.id, variantIds };
 }
 
 export async function deleteProductImage(formData: FormData) {
