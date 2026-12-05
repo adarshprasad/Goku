@@ -58,11 +58,15 @@ export function CheckoutForm({ email, defaultAddress, subtotalLabel, payNote }: 
       setError(typeof data.error === "string" ? data.error : "Could not place order.");
       return;
     }
+    if (data.redirect) {
+      if (data.waUrl) window.open(data.waUrl, "_blank", "noopener,noreferrer");
+      router.push(data.redirect);
+      return;
+    }
     if (data.waUrl) {
       window.location.href = data.waUrl;
       return;
     }
-    if (data.redirect) router.push(data.redirect);
     setPending(false);
   }
 

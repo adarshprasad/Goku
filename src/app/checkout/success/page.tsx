@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBrand } from "@/lib/brand";
 import { buildWhatsAppOrderText, waMe } from "@/lib/whatsapp-order";
+import { WhatsAppOrderPanel } from "@/components/whatsapp-order-panel";
 
 export default async function SuccessPage({
   searchParams,
@@ -18,24 +19,22 @@ export default async function SuccessPage({
   ]);
   if (!order) notFound();
 
-  const waUrl = waMe(
-    brand.whatsapp,
-    buildWhatsAppOrderText({
-      brandName: brand.name,
-      number: order.number,
-      fullName: order.shippingName,
-      phone: order.phone,
-      address: [order.shippingLine1, order.shippingLine2].filter(Boolean).join(", "),
-      pincode: order.shippingPincode,
-      city: order.shippingCity,
-      state: order.shippingState,
-      notes: order.notes ?? undefined,
-      coupon: order.couponCode ?? undefined,
-      totalPaise: order.totalPaise,
-      items: order.items.map((i) => ({ name: i.name, quantity: i.quantity, sku: i.sku })),
-      siteUrl: brand.siteUrl,
-    }),
-  );
+  const text = buildWhatsAppOrderText({
+    brandName: brand.name,
+    number: order.number,
+    fullName: order.shippingName,
+    phone: order.phone,
+    address: [order.shippingLine1, order.shippingLine2].filter(Boolean).join(", "),
+    pincode: order.shippingPincode,
+    city: order.shippingCity,
+    state: order.shippingState,
+    notes: order.notes ?? undefined,
+    coupon: order.couponCode ?? undefined,
+    totalPaise: order.totalPaise,
+    items: order.items.map((i) => ({ name: i.name, quantity: i.quantity, sku: i.sku })),
+    siteUrl: brand.siteUrl,
+  });
+  const waUrl = waMe(brand.whatsapp, text);
 
   return (
     <div className="mx-auto max-w-lg px-4 py-16 text-center">
@@ -52,12 +51,7 @@ export default async function SuccessPage({
           </li>
         ))}
       </ul>
-      <a
-        href={waUrl}
-        className="mt-8 inline-flex min-h-12 items-center bg-[var(--forest)] px-6 text-[var(--ivory)]"
-      >
-        Continue on WhatsApp
-      </a>
+      <WhatsAppOrderPanel waUrl={waUrl} text={text} />
       <p className="mt-6">
         <Link href="/shop" className="underline">
           Keep browsing

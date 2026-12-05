@@ -30,9 +30,10 @@ export function whatsappDigits(raw?: string | null) {
 
 export function waLink(text?: string, phone?: string) {
   const n = whatsappDigits(phone ?? process.env.NEXT_PUBLIC_WHATSAPP_NUMBER);
-  const params = new URLSearchParams({ phone: n, type: "phone_number", app_absent: "0" });
-  if (text) params.set("text", text);
-  return `https://api.whatsapp.com/send/?${params.toString()}`;
+  const body = text?.trim();
+  // wa.me + encodeURIComponent keeps spaces as %20. URLSearchParams uses +, which WhatsApp drops, leaving an empty chat.
+  const q = body ? `?text=${encodeURIComponent(body)}` : "";
+  return `https://wa.me/${n}${q}`;
 }
 
 export function formatWhatsAppDisplay(raw?: string | null) {
