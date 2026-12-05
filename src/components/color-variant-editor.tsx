@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { swatchHex } from "@/lib/colors";
 import { PhotoField } from "@/components/photo-field";
+import { serializeVariants } from "@/lib/variants-form";
 
 export type ColorRow = {
   id: string;
@@ -32,15 +33,14 @@ export function ColorVariantEditor({ variants }: { variants: ColorRow[] }) {
     <fieldset className="space-y-3 border border-[var(--line)] p-4">
       <legend className="px-1 text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Colour inventory</legend>
       <p className="text-sm text-[var(--muted)]">
-        Each colour is its own stock. Upload photos on the colour row (or assign existing photos below). Those photos replace the gallery when a customer taps that swatch.
+        Each colour is its own stock. Upload photos on the colour row (or assign existing photos below). Those photos replace the gallery when a customer taps that swatch. You can add more than ten colours — they save as one list, not one form field each.
       </p>
+      <input type="hidden" name="variantsJson" value={serializeVariants(rows)} />
       {rows.map((row, i) => (
         <div key={`${row.id || "new"}-${i}`} className="grid gap-3 border-t border-[var(--line)] pt-3 md:grid-cols-[auto_1fr_1fr_5rem_auto] md:items-end">
-          <input type="hidden" name="variantId" value={row.id} />
           <label className="block text-sm">
             <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Swatch</span>
             <input
-              name="variantHex"
               type="color"
               value={swatchHex(row.color, row.hex)}
               onChange={(e) => {
@@ -53,7 +53,6 @@ export function ColorVariantEditor({ variants }: { variants: ColorRow[] }) {
           <label className="block text-sm">
             <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Colour name</span>
             <input
-              name="variantColor"
               required
               value={row.color}
               onChange={(e) => {
@@ -67,7 +66,6 @@ export function ColorVariantEditor({ variants }: { variants: ColorRow[] }) {
           <label className="block text-sm">
             <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">SKU</span>
             <input
-              name="variantSku"
               value={row.sku}
               onChange={(e) => {
                 const sku = e.target.value;
@@ -80,7 +78,6 @@ export function ColorVariantEditor({ variants }: { variants: ColorRow[] }) {
           <label className="block text-sm">
             <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)]">Stock</span>
             <input
-              name="variantStock"
               type="number"
               min={0}
               value={row.stock}

@@ -3,7 +3,7 @@ import { withPrismaPool } from "./db-url";
 
 describe("withPrismaPool", () => {
   it("caps the Prisma pool so catalog saves do not exhaust Postgres", () => {
-    expect(withPrismaPool("postgresql://tavaru:tavaru@127.0.0.1:5432/tavaru")).toContain("connection_limit=10");
+    expect(withPrismaPool("postgresql://tavaru:tavaru@127.0.0.1:5432/tavaru")).toContain("connection_limit=25");
   });
 
   it("leaves an existing limit alone", () => {

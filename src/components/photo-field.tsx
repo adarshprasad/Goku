@@ -25,7 +25,7 @@ export function PhotoField({
       {hint ? <p className="mt-1 text-sm text-[var(--muted)]">{hint}</p> : null}
       <input
         ref={inputRef}
-        name={name}
+        data-photo-field={name}
         type="file"
         accept="image/jpeg,image/png,image/webp,image/gif"
         multiple

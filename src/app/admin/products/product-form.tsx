@@ -152,6 +152,9 @@ export function ProductEditor({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [progress, setProgress] = useState("Saving drape…");
+  const [imageAssign, setImageAssign] = useState<Record<string, string>>(() =>
+    Object.fromEntries(p.images.map((img) => [img.id, img.variantId ?? ""])),
+  );
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -159,16 +162,20 @@ export function ProductEditor({
     setPending(true);
     setProgress("Saving drape…");
     try {
-      const raw = new FormData(e.currentTarget);
+      const form = e.currentTarget;
+      const raw = new FormData(form);
       const meta = new FormData();
       const uploads: { field: string; file: File }[] = [];
       for (const [key, value] of raw.entries()) {
-        if (value instanceof File) {
-          if (value.size > 0) uploads.push({ field: key, file: value });
-        } else {
-          meta.append(key, value);
-        }
+        if (value instanceof File) continue;
+        meta.append(key, value);
       }
+      form.querySelectorAll<HTMLInputElement>("input[data-photo-field]").forEach((input) => {
+        const field = input.dataset.photoField || "photos";
+        Array.from(input.files ?? []).forEach((file) => {
+          if (file.size > 0) uploads.push({ field, file });
+        });
+      });
       const saved = await saveProduct(null, meta);
       if (saved?.error || !saved?.id) {
         setError(saved?.error || "Could not save this drape.");
@@ -191,9 +198,11 @@ export function ProductEditor({
       router.refresh();
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "The save did not finish. Open Catalog — the drape may already be there. If not, save again with one smaller photo.",
+        err instanceof Error && /unexpected response/i.test(err.message)
+          ? "The save was blocked before it reached the shop (too many colour fields). Pull the latest code and save again — colours now go as one list, so 11+ is fine."
+          : err instanceof Error
+            ? err.message
+            : "The save did not finish. Open Catalog — the drape may already be there. If not, save again with one smaller photo.",
       );
     } finally {
       setPending(false);
@@ -261,6 +270,7 @@ export function ProductEditor({
       </div>
       {p.images.length ? (
         <div className="grid grid-cols-3 gap-3 md:grid-cols-4">
+          <input type="hidden" name="imageVariantsJson" value={JSON.stringify(imageAssign)} />
           {p.images.map((img) => (
             <div key={img.id} className="border border-[var(--line)] p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -268,8 +278,8 @@ export function ProductEditor({
               <label className="mt-2 block text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
                 Shown for
                 <select
-                  name={`imageVariant_${img.id}`}
-                  defaultValue={img.variantId ?? ""}
+                  value={imageAssign[img.id] ?? ""}
+                  onChange={(e) => setImageAssign((prev) => ({ ...prev, [img.id]: e.target.value }))}
                   className="mt-1 min-h-9 w-full border border-[var(--line)] bg-[var(--ivory)] px-1 text-sm normal-case tracking-normal"
                 >
                   <option value="">All colours</option>
