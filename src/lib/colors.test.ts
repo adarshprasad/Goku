@@ -20,6 +20,7 @@ describe("color variants", () => {
     ];
     expect(imagesForVariant(images, "v1").map((i) => i.url)).toEqual(["ruby.jpg"]);
     expect(imagesForVariant(images, "missing").map((i) => i.url)).toEqual(["shared.jpg"]);
+    expect(imagesForVariant(images.filter((i) => i.variantId), "missing").map((i) => i.url)).toEqual([]);
   });
 
   it("adds colour to an order line once", () => {

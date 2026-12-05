@@ -58,15 +58,19 @@ export function CheckoutForm({ email, defaultAddress, subtotalLabel, payNote }: 
       setError(typeof data.error === "string" ? data.error : "Could not place order.");
       return;
     }
+    if (data.redirect) {
+      if (data.waUrl) window.open(data.waUrl, "_blank", "noopener,noreferrer");
+      router.push(data.redirect);
+      return;
+    }
     if (data.waUrl) {
       window.location.href = data.waUrl;
       return;
     }
-    if (data.redirect) router.push(data.redirect);
     setPending(false);
   }
 
-  const field = "mt-1 min-h-11 w-full border border-[var(--line)] bg-white px-3";
+  const field = "mt-1 min-h-11 w-full border border-[var(--line)] bg-[var(--ivory)] px-3";
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
@@ -116,7 +120,7 @@ export function CheckoutForm({ email, defaultAddress, subtotalLabel, payNote }: 
         </label>
         <label className="text-sm sm:col-span-2">
           Notes (blouse stitching, gift message)
-          <textarea name="notes" rows={3} className="mt-1 w-full border border-[var(--line)] bg-white px-3 py-2" />
+          <textarea name="notes" rows={3} className="mt-1 w-full border border-[var(--line)] bg-[var(--ivory)] px-3 py-2" />
         </label>
       </fieldset>
       {error ? <p className="text-sm text-red-800">{error}</p> : null}

@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl } from "@/lib/brand";
+import { withDb } from "@/lib/safe-db";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [url, products, collections, posts] = await Promise.all([
     getSiteUrl(),
-    prisma.product.findMany({ select: { slug: true, updatedAt: true } }),
-    prisma.collection.findMany({ select: { slug: true } }),
-    prisma.journalPost.findMany({ select: { slug: true, publishedAt: true } }),
+    withDb(() => prisma.product.findMany({ select: { slug: true, updatedAt: true } }), []),
+    withDb(() => prisma.collection.findMany({ select: { slug: true } }), []),
+    withDb(() => prisma.journalPost.findMany({ select: { slug: true, publishedAt: true } }), []),
   ]);
   const staticPaths = ["", "/shop", "/about", "/journal", "/support"].map((p) => ({
     url: `${url}${p || "/"}`,

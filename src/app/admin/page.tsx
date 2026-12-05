@@ -37,6 +37,13 @@ export default async function AdminHome() {
       <p className="mt-2 text-sm text-[var(--muted)]">
         Signed in as {session?.user?.email}. Tap a card to change what customers see.
       </p>
+      <p className="mt-4 border border-[var(--gold)]/50 bg-[var(--ivory-2)] p-4 text-sm">
+        Rename Shop / Wedding / Handloom in{" "}
+        <Link href="/admin/settings" className="underline decoration-[var(--gold)]">
+          Brand & pages → Header tabs
+        </Link>
+        . New drapes default to 6.2 m; decimals are allowed.
+      </p>
       {waLooksDemo ? (
         <p className="mt-4 border border-[var(--line)] bg-[var(--ivory-2)] p-4 text-sm">
           Set your real WhatsApp number in{" "}

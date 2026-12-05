@@ -8,7 +8,7 @@ export default async function JournalPostPage({ params }: { params: Promise<{ sl
   if (!post) notFound();
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
-      <div className="relative aspect-[16/9] overflow-hidden bg-[var(--ivory-2)]">
+      <div className="gold-frame relative aspect-[16/9] overflow-hidden bg-[var(--maroon-deep)]">
         <Image src={post.image} alt="" fill className="object-cover" />
       </div>
       <h1 className="mt-8 font-serif text-4xl">{post.title}</h1>

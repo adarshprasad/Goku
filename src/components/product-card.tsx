@@ -18,18 +18,19 @@ export function ProductCard({ product }: { product: ProductCardProduct }) {
   return (
     <article className="group">
       <Link href={`/product/${product.slug}`} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden bg-[var(--ivory-2)]">
+        <div className="gold-frame relative aspect-[3/4] overflow-hidden bg-[var(--ivory-2)]">
           {img ? (
             <Image
               src={img.url}
               alt={img.alt}
               fill
+              unoptimized={img.url.startsWith("/uploads")}
               sizes="(max-width: 768px) 50vw, 25vw"
               className="object-cover transition duration-700 group-hover:scale-105"
             />
           ) : null}
           {off > 0 ? (
-            <span className="absolute left-3 top-3 bg-[var(--maroon)] px-2 py-1 text-[10px] uppercase tracking-wider text-[var(--ivory)]">
+            <span className="absolute left-3 top-3 bg-[var(--gold)] px-2 py-1 text-[10px] uppercase tracking-wider text-[var(--ink)]">
               {off}% off
             </span>
           ) : null}

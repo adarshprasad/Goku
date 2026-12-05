@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
+import { withDb } from "@/lib/safe-db";
 
 export default async function JournalIndex() {
-  const posts = await prisma.journalPost.findMany({ orderBy: { publishedAt: "desc" } });
+  const posts = await withDb(() => prisma.journalPost.findMany({ orderBy: { publishedAt: "desc" } }), []);
   return (
     <div className="mx-auto max-w-4xl px-4 py-12">
       <h1 className="font-serif text-4xl">Journal</h1>
@@ -11,7 +12,7 @@ export default async function JournalIndex() {
       <div className="mt-10 space-y-10">
         {posts.map((p) => (
           <Link key={p.id} href={`/journal/${p.slug}`} className="grid gap-4 md:grid-cols-3">
-            <div className="relative aspect-[16/10] bg-[var(--ivory-2)] md:col-span-1">
+            <div className="gold-frame relative aspect-[16/10] overflow-hidden bg-[var(--maroon-deep)] md:col-span-1">
               <Image src={p.image} alt="" fill className="object-cover" />
             </div>
             <div className="md:col-span-2">

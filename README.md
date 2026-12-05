@@ -142,6 +142,8 @@ tail -f ~/cloudflared.log
 
 The shop on this PC is `http://127.0.0.1:3000`. The public name `https://tavaruseere.com` only works while **both** `next-server` and `cloudflared` are running.
 
+**Cloudflare 502 Bad gateway** means Cloudflare is up but nothing answered on this PC (Next crashed, or the tunnel died). Check `http://127.0.0.1:3000` first. If that also fails, run `bash scripts/fedora-restart-shop.sh`. Watch `tail -f ~/huduku/nohup.out` and `tail -f ~/cloudflared.log`. Do not run `db:seed`.
+
 If you already have SQLite `dev.db` with catalog you care about, export products from admin after seed, or keep a copy of the old file — `db:seed` on Postgres is a fresh shop.
 
 Change the admin password immediately: `/admin` → Brand & pages.

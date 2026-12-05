@@ -114,7 +114,7 @@ model Product {
   motif           String?
   border          String?
   pallu           String?
-  lengthMeters    Float                @default(5.5)
+  lengthMeters    Float                @default(6.2)
   blousePiece     Boolean              @default(true)
   blouseLengthM   Float                @default(0.8)
   weightFeel      String
